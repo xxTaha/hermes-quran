@@ -27,14 +27,15 @@ export function createPlayer(ctx) {
 
   const cached = parseSurahs(read(K.surahs, null))
   const initSurah = clampSurah(read(K.surah, 1))
-  const savedPos = readPos(read(K.pos, null))
+  const initReciter = validReciter(read(K.reciter, DEFAULT_RECITER))
+  const savedPos = readPos(read(K.pos, null), initReciter)
   const initElapsed = savedPos && savedPos.surah === initSurah && savedPos.time > 0 ? savedPos.time : 0
   const s = {
     status: atom('idle'),
     practice: atom(null),
     note: atom(null), // 'sleepFired' until the next user action
     error: atom(null), // technical reason, shown as a tooltip only
-    reciterId: atom(validReciter(read(K.reciter, DEFAULT_RECITER))),
+    reciterId: atom(initReciter),
     surahNo: atom(initSurah),
     volume: atom(clampVolume(read(K.volume, 80))),
     muted: atom(read(K.muted, false) === true),
@@ -76,6 +77,7 @@ export function createPlayer(ctx) {
   s.duration.listen(updatePct)
 
   let audio = null
+  let audioReciter = initReciter
   let abort = null
   let token = 0 // bumps on every start/stop so stale async results and events are ignored
   let attempt = 0
@@ -139,7 +141,9 @@ export function createPlayer(ctx) {
     if (!(t > 0) || !Number.isFinite(t)) return
     if (!force && lastPosSave >= 0 && Math.abs(t - lastPosSave) < POS_SAVE_INTERVAL_S) return
     lastPosSave = t
-    write(K.pos, { surah: s.surahNo.get(), time: Math.round(t * 10) / 10 })
+    // A pause from the outgoing audio can arrive during a reciter change.
+    const reciter = audio?.src ? audioReciter : s.reciterId.get()
+    write(K.pos, { reciter, surah: s.surahNo.get(), time: Math.round(t * 10) / 10 })
   }
   const clearPos = () => {
     lastPosSave = -1
@@ -176,16 +180,16 @@ export function createPlayer(ctx) {
     setAbort: (ctl) => { abort = ctl },
     clearAbort: (ctl) => { if (abort === ctl) abort = null },
     setResumeAt: (sec) => { resumeAt = sec },
-    setSurah, halt, start, load, clearTimers, setSleep, fail
+    setSurah, halt, start, load, clearTimers, setSleep, playAudio
   })
 
   const practiceLoop = createPracticeLoop({
     s, surah, later,
     getAudio: () => audio,
     getToken: () => token,
-    armWatchdog, clearTimers,
+    playAudio, clearTimers,
     clearPick: rangeQueue.clearPick,
-    seek, start, setSleep, fail
+    seek, start, setSleep
   })
   const { doPractice, endPractice } = practiceLoop
 
@@ -215,6 +219,8 @@ export function createPlayer(ctx) {
     on('waiting', stall)
     on('stalled', stall)
     on('pause', () => {
+      // A late pause during replacement can still carry the outgoing position.
+      if (s.status.get() === 'loading') return
       if (audio.src && !audio.ended && (audio.currentTime || 0) > 0) savePos(true)
       if (s.status.get() === 'playing' || s.status.get() === 'buffering') s.status.set('paused')
       updateMediaSession()
@@ -287,10 +293,21 @@ export function createPlayer(ctx) {
     if (!url) return fail(my, 'invalid audio URL from API')
     const el = getAudio()
     applyVolume()
-    announcePlay()
+    audioReciter = s.reciterId.get()
+    lastPosSave = -1
     el.src = url // server*.mp3quran.net 301-redirects to the mp3quran CDN host; the media element follows it
+    await playAudio()
+  }
+
+  // All play attempts, including a replay after Chromium's natural pause,
+  // must wait for "playing" and coordinate with the other desktop windows.
+  async function playAudio() {
+    const my = token
+    s.status.set('loading')
+    if (!cancelWatchdog) armWatchdog(my)
+    announcePlay()
     try {
-      await el.play()
+      await audio.play()
     } catch (err) {
       fail(my, `${err?.name ?? 'Error'}: ${err?.message ?? ''}`.trim())
     }
@@ -334,7 +351,7 @@ export function createPlayer(ctx) {
     rangeQueue.clearPick()
     s.note.set(null)
     setSurah(n)
-    const saved = readPos(read(K.pos, null))
+    const saved = readPos(read(K.pos, null), s.reciterId.get())
     const t = saved && saved.surah === clampSurah(n) && saved.time > 0 ? saved.time : 0
     s.elapsed.set(t)
     resumeAt = t
@@ -352,7 +369,7 @@ export function createPlayer(ctx) {
     if (next.action === 'replay') {
       audio.currentTime = 0
       s.elapsed.set(0)
-      void audio.play().catch((err) => fail(token, `${err?.name ?? 'Error'}`))
+      void playAudio()
       return
     }
     if (next.action === 'go') return start(next.surahNo)
@@ -401,11 +418,7 @@ export function createPlayer(ctx) {
         s.practice.set(practice)
         return
       }
-      s.status.set('loading')
-      armWatchdog(token)
-      announcePlay()
-      const my = token
-      void audio.play().catch((err) => fail(my, `${err?.name ?? 'Error'}`))
+      void playAudio()
     }
   }
 
@@ -462,6 +475,10 @@ export function createPlayer(ctx) {
   function setReciter(id) {
     const v = validReciter(id)
     if (v === s.reciterId.get()) return
+    // Bind legacy positions before the stored reciter changes, even when idle.
+    const pos = read(K.pos, null)
+    const legacy = pos?.reciter === undefined && readPos(pos)
+    if (legacy) write(K.pos, { ...legacy, reciter: s.reciterId.get() })
     const wasActive = ACTIVE.has(s.status.get())
     s.reciterId.set(v)
     write(K.reciter, v)

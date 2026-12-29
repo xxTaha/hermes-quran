@@ -66,7 +66,7 @@ const isTimedRange = (r) => !!r && !r.whole && !r.fallback && r.endMs > 0
 
 // Memory-only feeling-list queue + timed range playback controller.
 function createRangeQueue(deps) {
-  const { s, later, getAudio, getToken, setAbort, clearAbort, setResumeAt, setSurah, halt, start, load, clearTimers, setSleep, fail } = deps
+  const { s, later, getAudio, getToken, setAbort, clearAbort, setResumeAt, setSurah, halt, start, load, clearTimers, setSleep, playAudio } = deps
   let queue = []
   let queueAt = -1
   let cancelStop = null
@@ -146,7 +146,7 @@ function createRangeQueue(deps) {
       const at = isTimedRange(r) ? r.startMs / 1000 : 0
       audio.currentTime = at
       s.elapsed.set(at)
-      if (audio.paused) { const my = getToken(); void audio.play().catch((err) => fail(my, `${err?.name ?? 'Error'}`)) }
+      if (audio.paused) void playAudio()
       return
     }
     if (nxt.action === 'next') return void playAt(queueAt + 1)

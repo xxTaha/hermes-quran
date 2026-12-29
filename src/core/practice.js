@@ -40,7 +40,7 @@ function practicePoints(rows, first, last, length) {
 
 // Verse memorization loop scoped to the current recording. Never mutates repeat preference.
 function createPracticeLoop(deps) {
-  const { s, surah, later, getAudio, getToken, armWatchdog, clearTimers, clearPick, seek, start, setSleep, fail } = deps
+  const { s, surah, later, getAudio, getToken, playAudio, clearTimers, clearPick, seek, start, setSleep } = deps
   let stopCue = null
 
   function cancelCue() {
@@ -71,10 +71,7 @@ function createPracticeLoop(deps) {
       seek(at)
       s.practice.set(x)
       if (audio.paused || s.status.get() !== 'playing') {
-        const my = getToken()
-        s.status.set('loading')
-        armWatchdog(my)
-        void audio.play().catch((err) => fail(my, err?.name || 'play'))
+        void playAudio()
       } else {
         checkCue()
       }
@@ -124,12 +121,7 @@ function createPracticeLoop(deps) {
     if (!audio) return
     audio.currentTime = x.startMs / 1000
     s.elapsed.set(audio.currentTime)
-    if (ended || audio.paused) {
-      const my = getToken()
-      s.status.set('loading')
-      armWatchdog(my)
-      void audio.play().catch((err) => fail(my, err?.name || 'play'))
-    }
+    if (ended || audio.paused) void playAudio()
   }
 
   return { doPractice, endPractice, checkCue, advanceCue, cancelCue }
