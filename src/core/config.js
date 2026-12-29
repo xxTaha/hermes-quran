@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------------------------
-export const ID = 'quran' // must equal the folder name under ~/.hermes/desktop-plugins/
+export const ID = 'quran' // stable across manual and Git installs, even when the folder names differ
 export const PAGE_PATH = '/quran'
 const API = 'https://api.mp3quran.net/v4'
 // Exact request strings, checked live 9 Dec 2026 (curl).

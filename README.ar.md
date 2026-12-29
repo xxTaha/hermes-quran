@@ -5,9 +5,10 @@
 <p align="center"><strong>اقرأ المصحف دون اتصال، واستمع إلى ستة قرّاء، وكرّر الآيات التي تريد حفظها.</strong></p>
 
 <p align="center">
+  <a href="https://xxtaha.github.io/hermes-quran/install.html?lang=ar"><img alt="التثبيت عبر Hermes" src="docs/images/install-ar.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="تنزيل ملف الإضافة" src="docs/images/download-ar.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.2" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
@@ -30,6 +31,10 @@
 ## التثبيت
 
 ملف واحد يضم نص المصحف كاملًا. تحتاج التلاوة إلى الإنترنت.
+
+**[التثبيت عبر Hermes](https://xxtaha.github.io/hermes-quran/install.html?lang=ar)** يفتح طلب تثبيت من مستودع GitHub. راجع المصدر واختر إضافة سطح المكتب ثم أكّد التثبيت. إذا لم يفتح التطبيق، اختر **Capabilities → Plugins → Install from Git** وأدخل `xxTaha/hermes-quran`.
+
+**التثبيت اليدوي** بديل عن التثبيت عبر Hermes. استخدم طريقة واحدة فقط.
 
 1. نزّل [ملف الإضافة من أحدث إصدار](https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js)، أو نزّل المستودع من **Code → Download ZIP** وفك الضغط.
 2. أغلق التطبيق. أنشئ مجلد `quran` داخل `~/.hermes/desktop-plugins/` وضع فيه ملف `plugin.js`. إذا اخترت مجلدًا آخر لبيانات Hermes فاستخدمه بدلًا من `~/.hermes`.
@@ -69,7 +74,7 @@ cp desktop/plugin.js "$HOME/.hermes/desktop-plugins/quran/plugin.js"
 
 ## الخصوصية والمصادر
 
-تُحفظ الإعدادات ومواضع القراءة والاستماع محليًا داخل Hermes. يبقى اختيار الشعور في الذاكرة المؤقتة ويُمسح عند تغيير التبويب أو إغلاق الإضافة. لا تضم الإضافة إعلانات أو أدوات تحليلات.
+تُحفظ الإعدادات ومواضع القراءة والاستماع محليًا داخل Hermes. يبقى اختيار الشعور في الذاكرة المؤقتة ويُمسح عند تغيير التبويب أو إغلاق الإضافة. لا تضم الإضافة إعلانات أو أدوات تحليلات. تفتح روابط المصادر في المتصفح عند الضغط عليها. لا تطلب الإضافة بيانات دخول ولا تشغّل أوامر طرفية أو خدمات خلفية.
 
 تحتاج التلاوة إلى الإنترنت. يستقبل [موقع المكتبة الصوتية للقرآن الكريم](https://www.mp3quran.net/) وخوادم البث طلبات الفهرس والتسجيلات والتوقيتات. قد تكشف الطلبات عنوان الإنترنت والقارئ والسورة أو نطاق الآيات. لا يتضمّن المستودع تسجيلات صوتية.
 

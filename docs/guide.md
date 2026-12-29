@@ -27,8 +27,10 @@ Use these with focus on the Quran page. Input fields, buttons, dialogs and other
 
 ## Installation help
 
-- **Quran is missing.** Check that the filename is `plugin.js`, not `plugin.js.txt`, and the folder is `desktop-plugins/quran` in your active Hermes home. Check whether the plugin is enabled. Reopen Desktop. An error mentioning 512 KiB means the host needs an update.
+For **Install with Hermes**, use Hermes Desktop with Git installation support. Review the repository `xxTaha/hermes-quran` in the confirmation window. Manage this copy under **Capabilities → Plugins**. If the browser blocks the prompt, choose **Install from Git** there and paste the repository name. Git installs may use a folder named `hermes-quran`. Both methods register the same `quran` ID. To switch from a manual install, quit Desktop, move the old `desktop-plugins/quran` folder outside the plugins directory as a backup, then reopen Desktop and install from Git.
+
+- **Manual install missing.** Check that the filename is `plugin.js`, not `plugin.js.txt`, and the folder is `desktop-plugins/quran` in your active Hermes home. Check whether the plugin is enabled. Reopen Desktop. An error mentioning 512 KiB means the host needs an update.
 - **No sound.** Check volume and mute, then try another reciter. Reading works offline, but streaming needs access to MP3Quran and its audio hosts.
 - **Only verse numbers appear.** The text integrity check needs Web Crypto. If it cannot verify the text, the reader falls back to markers. Download a fresh copy from a trusted source and check your Desktop version.
-- **Update.** Quit Desktop. Keep a backup of your current plugin folder outside the plugins directory. For a single-file install, replace only `quran/plugin.js` and reopen Desktop.
-- **Remove.** Quit Desktop, move the `quran` folder outside `desktop-plugins` and reopen Desktop. Local Hermes preferences may remain.
+- **Update a manual install.** Quit Desktop. Keep a backup of your current plugin folder outside the plugins directory. For a single-file install, replace only `quran/plugin.js` and reopen Desktop.
+- **Remove a manual install.** Quit Desktop, move the `quran` folder outside `desktop-plugins` and reopen Desktop. Local Hermes preferences may remain.

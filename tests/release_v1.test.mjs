@@ -23,6 +23,27 @@ test('release metadata matches the installer and both download buttons point to 
   }
 })
 
+test('Desktop manifest and bilingual install links identify the same Git repository', async () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+  const manifest = read('plugin.yaml')
+  const plugin = (await loadPlugin()).default
+  assert.ok(manifest.split('\n').includes('name: ' + plugin.id))
+  assert.ok(manifest.includes('version: "' + JSON.parse(read('package.json')).version + '"'))
+  const repo = 'xxTaha/hermes-quran'
+  assert.ok(manifest.includes('homepage: https://github.com/' + repo))
+  const page = read('docs/install.html')
+  assert.ok(page.includes('href="hermes://plugin/install?repo=' + repo + '"'))
+  assert.ok(page.includes('https://github.com/' + repo + '/releases/latest/download/plugin.js'))
+  for (const ar of [false, true]) {
+    const doc = read(ar ? 'README.ar.md' : 'README.md')
+    const url = 'https://xxtaha.github.io/hermes-quran/install.html' + (ar ? '?lang=ar' : '')
+    assert.ok(doc.includes('href="' + url + '"><img'))
+    assert.ok(doc.includes('](' + url + ')'))
+    assert.ok(!doc.includes('href="hermes:'))
+    assert.ok(doc.includes('Install from Git'))
+  }
+})
+
 test('v1 playback speed: persists, clamps bounds, steps SPEEDS, applies immediately on audio & loadedmetadata', async () => {
   const P = await loadPlugin()
   assert.equal(P.K.rate, 'local.rate')

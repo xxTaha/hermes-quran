@@ -7,7 +7,7 @@ const range = root => nodes(root).find(n => n.props?.type === 'range')
 
 async function mount(theme='light') {
   FakeAudio.all = []
-  const plugin = await loadPlugin({sdk:{Popover:'Popover',PopoverTrigger:'PopoverTrigger',PopoverContent:'PopoverContent'}})
+  const plugin = await loadPlugin({sdk:{SearchField:'SearchField',Popover:'Popover',PopoverTrigger:'PopoverTrigger',PopoverContent:'PopoverContent'}})
   const ctx = makeCtx({'local.surah':74,'local.theme':theme})
   plugin.default.register(ctx)
   const render = area => ctx.regs.find(r => r.area === area).render()
@@ -61,4 +61,16 @@ test('Pearl does not invert night art and respects reduced motion',async()=>{
   assert.doesNotMatch(SRC,/invert\(1\) hue-rotate\(185deg\)/)
   assert.match(SRC,/@media\(prefers-reduced-motion:no-preference\)\{\s*\.p-eq i\{animation:pearl-level/)
   assert.match(SRC,/const animate=!reduced && status==='playing'/)
+})
+
+test('Search and mini use plugin classes and inherited popover colours', async () => {
+  const {page, mini} = await mount()
+  const field = nodes(byClass(page(), 'q-search')).find(n => n.type === 'SearchField')
+  assert.equal(field.props.containerClassName, 'q-search-field')
+  assert.equal(typeof field.props.onChange, 'function')
+  assert.equal(mini().props['data-q-theme'], 'light')
+  assert.ok(SRC.includes('.q-search .q-search-field{opacity:1!important;flex:1;gap:10px}'))
+  assert.ok(SRC.includes('--popover-surface:var(--p-paper)'))
+  assert.ok(SRC.includes('--ui-stroke-secondary:var(--p-line)'))
+  assert.ok(!SRC.includes('[data-slot='))
 })

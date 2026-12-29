@@ -5,9 +5,10 @@
 <p align="center"><strong>Read all 114 surahs offline, listen to six reciters and repeat the ayahs you want to memorize.</strong></p>
 
 <p align="center">
+  <a href="https://xxtaha.github.io/hermes-quran/install.html"><img alt="Install with Hermes" src="docs/images/install.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.2" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
@@ -28,6 +29,10 @@ Especially with Ramadan right around the corner, I hope this benefits others as 
 ## Install
 
 One file includes the complete Arabic text. Streaming requires an internet connection.
+
+**[Install with Hermes](https://xxtaha.github.io/hermes-quran/install.html)** opens a request to install from GitHub. Review the source, select the Desktop plugin and confirm. If Hermes does not open, go to **Capabilities → Plugins → Install from Git** and enter `xxTaha/hermes-quran`.
+
+**Manual installation** is an alternative. Use only one installation method.
 
 1. Download [plugin.js from the latest release](https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js), or use **Code → Download ZIP** and extract it.
 2. With Hermes Desktop closed, put the file at `~/.hermes/desktop-plugins/quran/plugin.js`. Create the `quran` folder if needed. If you use a custom Hermes home, start there instead of `~/.hermes`.
@@ -67,7 +72,7 @@ Search for **112** and select Al-Ikhlas. Start playback, open **Mushaf**, then c
 
 ## Privacy and sources
 
-The plugin stores preferences and reading and listening positions in local Hermes storage. Your selected feeling is held in memory and cleared when you switch tabs or unload the plugin. No ads or analytics are included.
+The plugin stores preferences and reading and listening positions in local Hermes storage. Your selected feeling is held in memory and cleared when you switch tabs or unload the plugin. Source links open in your browser when you select them. The plugin uses no ads, analytics, credentials, shell commands or background services.
 
 Audio requires internet access. [MP3Quran](https://www.mp3quran.net/) and its streaming servers receive requests for the catalogue, recordings and timings. These can reveal your IP address and the reciter, surah or ayah range requested. No recordings are bundled.
 

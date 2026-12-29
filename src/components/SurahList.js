@@ -25,7 +25,7 @@ function UpNext({ player }) {
 function SearchBox({ value, onChange, onKeyDown, t }) {
   const SF = sdk.SearchField
   const field = SF
-    ? h(SF, { value, onChange, placeholder: t.searchPlaceholder, 'aria-label': t.searchLabel, ariaLabel: t.searchLabel })
+    ? h(SF, { containerClassName: 'q-search-field', value, onChange, placeholder: t.searchPlaceholder, 'aria-label': t.searchLabel, ariaLabel: t.searchLabel })
     : h('input', { type: 'search', value, placeholder: t.searchPlaceholder, 'aria-label': t.searchLabel, autoComplete: 'off', spellCheck: false, onChange: (e) => onChange(e.target.value) })
   return h('div', { className: 'q-search', onKeyDown }, SF ? null : icon('search', 16), field)
 }

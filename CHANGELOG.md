@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.2
+
+- Add a Desktop plugin manifest for installation from Git and catalog review.
+- Use the SDK search field class and popover theme variables for the existing light and dark palettes.
+- Add an Install with Hermes button beside the direct download in both READMEs.
+
 ## 1.0.1
 
 - Dark mode uses a charcoal background and silver selection highlights.

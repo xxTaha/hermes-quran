@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="146" height="20" role="img" aria-label="التثبيت عبر Hermes">
+  <rect width="146" height="20" rx="4" fill="#48406e"/>
+  <path d="M8 5v10M18 5v10M8 10h10" stroke="white" stroke-width="1.7" fill="none" stroke-linecap="round"/>
+  <text x="83" y="14" font-family="Verdana, Arial, sans-serif" font-size="11" fill="white" text-anchor="middle" direction="rtl">التثبيت عبر Hermes</text>
+</svg>
