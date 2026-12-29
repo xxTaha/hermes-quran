@@ -6,6 +6,21 @@ import { readFileSync } from 'node:fs'
 import { loadPlugin, makeCtx, nodes, tick, SRC } from './harness.mjs'
 import { buildOffline } from '../tools/build-preview.mjs'
 
+test('release metadata matches the installer and both download buttons point to the single file', () => {
+  const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+  const version = JSON.parse(read('package.json')).version
+  assert.ok(SRC.split('\n', 1)[0].includes('v' + version + ':'))
+  assert.ok(read('CHANGELOG.md').includes('## ' + version))
+  assert.ok(read('docs/images/version.svg').includes('>v' + version + '</text>'))
+  for (const name of ['README.md', 'README.ar.md']) {
+    const doc = read(name)
+    assert.ok(doc.includes('alt="v' + version + '"'))
+    assert.ok(doc.includes('/raw/refs/heads/main/desktop/plugin.js"'))
+    assert.ok(doc.includes('/actions/workflows/checks.yml/badge.svg?branch=main'))
+    for (const [, path] of doc.matchAll(/src="(docs\/images\/[^"]+)"/g)) assert.ok(readFileSync(new URL('../' + path, import.meta.url)).length)
+  }
+})
+
 test('v1 playback speed: persists, clamps bounds, steps SPEEDS, applies immediately on audio & loadedmetadata', async () => {
   const P = await loadPlugin()
   assert.equal(P.K.rate, 'local.rate')
@@ -192,16 +207,19 @@ test('v1 Arabic search edge cases: diacritics, hamza variants, digits', async ()
   assert.equal(P.searchSurahs(surahs, '۱۱۲')[0]?.n, 112)
 })
 
-test('v1 licensing & offline preview: verbatim Tanzil notice in plugin/LICENSE/SOURCES; offline preview has no esm.sh', () => {
+test('v1 licensing & offline preview: verbatim Tanzil notice in plugin/notices/SOURCES; offline preview has no esm.sh', () => {
   const header = SRC.slice(0, SRC.indexOf('/* QT:BEGIN */'))
   const license = readFileSync(new URL('../LICENSE', import.meta.url), 'utf8')
+  const notices = readFileSync(new URL('../THIRD_PARTY_NOTICES.md', import.meta.url), 'utf8')
   const sources = readFileSync(new URL('../SOURCES.md', import.meta.url), 'utf8')
-  for (const [name, txt] of [['desktop/plugin.js', header], ['LICENSE', license], ['SOURCES.md', sources]]) {
+  for (const [name, txt] of [['desktop/plugin.js', header], ['THIRD_PARTY_NOTICES.md', notices], ['SOURCES.md', sources]]) {
     assert.ok(txt.includes('Tanzil Quran Text (Simple, Version 1.1)'), `${name} missing Tanzil title`)
     assert.ok(txt.includes('CHANGING IT IS NOT ALLOWED'), `${name} missing no-modification clause`)
     assert.ok(txt.includes('http://tanzil.net/updates/'), `${name} missing updates URL`)
   }
-  assert.ok(license.includes('MIT License'))
+  assert.ok(license.startsWith('MIT License'))
+  assert.ok(license.trimEnd().endsWith('SOFTWARE.'))
+  assert.ok(notices.includes('MP3Quran.net') && notices.includes('LICENSE-react.txt'))
   assert.ok(sources.includes('MP3Quran.net'))
 
   const offline = buildOffline()

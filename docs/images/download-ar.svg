@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="133" height="20" role="img" aria-label="تنزيل ملف الإضافة">
+  <rect width="133" height="20" rx="4" fill="#236751"/>
+  <path d="M13 4v8m-3-3 3 3 3-3M8 13v2h10v-2" stroke="white" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="76" y="14" font-family="Verdana, Arial, sans-serif" font-size="11" fill="white" text-anchor="middle" direction="rtl">تنزيل ملف الإضافة</text>
+</svg>

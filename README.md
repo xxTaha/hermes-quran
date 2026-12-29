@@ -4,6 +4,13 @@
 
 <p align="center"><strong>Read all 114 surahs offline, listen to six reciters and repeat the ayahs you want to memorize.</strong></p>
 
+<p align="center">
+  <a href="https://github.com/xxTaha/hermes-quran/raw/refs/heads/main/desktop/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
+  <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
+</p>
+
 <p align="center"><a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#practice">Memorize</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="SOURCES.md">Sources</a></p>
 
 ![Arabic player in dark mode with Al-Baqarah selected and the moon on the playback dial](docs/images/player.jpg)
@@ -64,7 +71,7 @@ The plugin stores preferences and reading and listening positions in local Herme
 
 Audio requires internet access. [MP3Quran](https://www.mp3quran.net/) and its streaming servers receive requests for the catalogue, recordings and timings. These can reveal your IP address and the reciter, surah or ayah range requested. No recordings are bundled.
 
-The Arabic text comes from [Tanzil Project](https://tanzil.net/) (Simple 1.1), reproduced verbatim under [Tanzil’s terms](https://tanzil.net/docs/text_license). The [MIT license](LICENSE) covers original code. See [credits and third-party terms](SOURCES.md).
+The Arabic text comes from [Tanzil Project](https://tanzil.net/) (Simple 1.1), reproduced verbatim under [Tanzil’s terms](https://tanzil.net/docs/text_license). The [MIT license](LICENSE) covers original code. See [credits](SOURCES.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Help and contributions
 

@@ -6,6 +6,8 @@
 
 **Surahs** accepts Arabic or English names and surah numbers. Select a surah and use the reciter menu beneath its title. The default is Mahmoud Khalil Al-Hussary. Playback normally continues to the next surah. Choose **Repeat surah** or **No repeat** to change this. The sleep timer can stop playback after 15, 30 or 60 minutes or at the end of the current surah.
 
+Changing the reciter starts the recording at the beginning. On reopening, a saved time applies only to the same reciter and surah. Starting playback or a practice loop in another Hermes window pauses the first window.
+
 **Memorize** lets you set the first and last ayahs with the controls or the two markers on the dial. Pick 2, 3, 5 or continuous repetitions, then select **Start loop**. If the timing data is missing or incomplete, retry or choose another reciter.
 
 **Mushaf** displays the Arabic text, including when you choose English for the controls. Use the font controls to resize it. With timings available, select an ayah number to seek. Page breaks depend on your window and font size.

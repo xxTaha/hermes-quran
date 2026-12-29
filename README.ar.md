@@ -4,6 +4,13 @@
 
 <p align="center"><strong>اقرأ المصحف دون اتصال، واستمع إلى ستة قرّاء، وكرّر الآيات التي تريد حفظها.</strong></p>
 
+<p align="center">
+  <a href="https://github.com/xxTaha/hermes-quran/raw/refs/heads/main/desktop/plugin.js"><img alt="تنزيل ملف الإضافة" src="docs/images/download-ar.svg"></a>
+  <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
+  <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
+</p>
+
 <p align="center"><a href="README.md">English</a> &nbsp; · &nbsp; <a href="#التثبيت">التثبيت</a> &nbsp; · &nbsp; <a href="#حفظ-سورة-الإخلاص">مدار الحفظ</a> &nbsp; · &nbsp; <a href="docs/guide.md">دليل الاستخدام</a> &nbsp; · &nbsp; <a href="SOURCES.md">المصادر</a></p>
 
 ![واجهة الاستماع بالعربية في الوضع الداكن مع اختيار سورة البقرة](docs/images/player.jpg)
@@ -66,7 +73,7 @@ cp desktop/plugin.js "$HOME/.hermes/desktop-plugins/quran/plugin.js"
 
 تحتاج التلاوة إلى الإنترنت. يستقبل [موقع المكتبة الصوتية للقرآن الكريم](https://www.mp3quran.net/) وخوادم البث طلبات الفهرس والتسجيلات والتوقيتات. قد تكشف الطلبات عنوان الإنترنت والقارئ والسورة أو نطاق الآيات. لا يتضمّن المستودع تسجيلات صوتية.
 
-نص المصحف من [مشروع تنزيل](https://tanzil.net/) بإصدار Simple 1.1، منقول دون تعديل وفق [شروط المشروع](https://tanzil.net/docs/text_license). تخضع الشيفرة الأصلية [لرخصة MIT](LICENSE). راجع [المصادر والحقوق](SOURCES.md).
+نص المصحف من [مشروع تنزيل](https://tanzil.net/) بإصدار Simple 1.1، منقول دون تعديل وفق [شروط المشروع](https://tanzil.net/docs/text_license). تخضع الشيفرة الأصلية [لرخصة MIT](LICENSE). راجع [المصادر والحقوق](SOURCES.md) و[إشعارات الأطراف الأخرى](THIRD_PARTY_NOTICES.md).
 
 ## الملاحظات والمساهمة
 

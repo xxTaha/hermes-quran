@@ -1,5 +1,11 @@
 # Release notes
 
+## 1.0.1 (unreleased)
+
+- The player and sleep timer now follow the audio when a surah repeats.
+- Starting a memorization loop from paused audio pauses the other Hermes window.
+- Saved listening times now belong to the selected reciter and surah. Existing positions remain readable.
+
 ## 1.0.0 — 2026-12-29
 
 - Read all 114 surahs offline with adjustable type and a saved reading position.
