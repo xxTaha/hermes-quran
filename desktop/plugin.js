@@ -4490,7 +4490,17 @@ export function QuranPage({ player }) {
 export const STYLE_ID = 'quran-plugin-style'
 const CSS = `
 .q-root,.q-pop{--q-bg:#E9ECF6;--q-bg-grad:radial-gradient(120% 80% at 100% 0%,#F3F1FC 0%,transparent 60%);--q-surface:#F4F6FC;--q-text:#1F2338;--q-muted:#555C78;--q-faint:#5F6683;--q-accent:#5148B8;--q-accent-grad:linear-gradient(145deg,#6D5FD6,#5148B8);--q-on-accent:#FFFFFF;--q-border:rgba(31,35,56,.08);--q-edge:#7A81A2;--q-raise:-6px -6px 14px rgba(255,255,255,.9),6px 6px 16px rgba(120,130,170,.28);--q-raise-sm:-3px -3px 7px rgba(255,255,255,.9),3px 3px 8px rgba(120,130,170,.30);--q-inset:inset 2px 2px 5px rgba(120,130,170,.35),inset -2px -2px 5px rgba(255,255,255,.9);--q-shadow-pop:0 12px 28px rgba(40,50,95,.16);--q-glow:0 10px 22px rgba(81,72,184,.35);--q-r-card:24px;--q-r-ctl:14px;--q-r-pill:999px;--q-font-ui:system-ui,-apple-system,"SF Arabic","Geeza Pro",sans-serif;--q-font-title:"Geeza Pro","Al Bayan",system-ui,sans-serif;--q-play:64px;--q-play-narrow:56px;--q-play-mini:44px;--q-title-size:24px;--q-title-size-wide:32px;font-family:var(--q-font-ui);color:var(--q-text);line-height:1.6}
-.q-root[data-q-theme=dark],.q-pop[data-q-theme=dark]{--q-bg:#14152A;--q-bg-grad:radial-gradient(120% 80% at 100% 0%,#2A2456 0%,transparent 60%),linear-gradient(160deg,#171833,#101122);--q-surface:#1C1E38;--q-text:#ECEEFA;--q-muted:#A9AFCB;--q-faint:#8D94B4;--q-accent:#A9A2FF;--q-accent-grad:linear-gradient(145deg,#8B6FE8,#6A5CE6);--q-border:rgba(236,238,250,.08);--q-edge:#6E7598;--q-raise:-5px -5px 12px rgba(255,255,255,.035),6px 6px 16px rgba(0,0,0,.45);--q-raise-sm:-2px -2px 6px rgba(255,255,255,.04),3px 3px 8px rgba(0,0,0,.45);--q-inset:inset 2px 2px 5px rgba(0,0,0,.5),inset -1px -1px 3px rgba(255,255,255,.05);--q-shadow-pop:0 14px 32px rgba(0,0,0,.55);--q-glow:0 10px 24px rgba(106,92,230,.40)}
+.q-root[data-q-theme=dark],.q-pop[data-q-theme=dark]{
+  --q-bg:#18191b;
+  --q-bg-grad:radial-gradient(ellipse 75% 70% at 50% 0%,#ffffff08,transparent 90%),linear-gradient(180deg,#1b1c1e,#151618);
+  --q-surface:#26282b;--q-text:#f2f3f4;--q-muted:#bfc2c7;--q-faint:#a1a5ac;
+  --q-accent:#dfe3e8;--q-on-accent:#1b1d20;--q-accent-grad:linear-gradient(145deg,#fff,#c8cdd3);
+  --q-border:#ffffff19;--q-edge:#777c84;
+  --q-raise:-5px -5px 12px #ffffff08,6px 6px 16px #0005;
+  --q-raise-sm:-2px -2px 6px #ffffff0a,3px 3px 8px #0005;
+  --q-inset:inset 2px 2px 5px #0006,inset -1px -1px 3px #ffffff0d;
+  --q-shadow-pop:0 14px 32px #0008;--q-glow:0 10px 24px #dce2e924
+}
 .q-root,.q-pop{--q-hover:color-mix(in srgb,var(--q-accent) 8%,transparent);--q-active:color-mix(in srgb,var(--q-accent) 14%,var(--q-surface));--q-glow-ring:0 0 0 6px color-mix(in srgb,var(--q-accent) 16%,transparent),0 0 26px color-mix(in srgb,var(--q-accent) 38%,transparent)}
 .q-root *,.q-pop *{box-sizing:border-box}
 .q-root:not(.q-chip-root){container-type:inline-size;height:100%;min-height:100%;overflow:auto;overflow-x:hidden;background:var(--q-bg-grad),var(--q-bg)}
@@ -4770,7 +4780,11 @@ const CSS = `
 const ORBIT_CSS = `
 
 html .q-root.orbit01:not(.q-chip-root){--o-dim:#aab1bf;--o-paper:#0a0b0f;--o-fog:#f4f6fd;--o-line:#e1e9ff23;--o-ease:cubic-bezier(.23,1,.32,1);color:var(--o-fog)}
-html[data-argent-live] .q-root.orbit01[data-q-theme=dark]:not(.q-chip-root){background:radial-gradient(ellipse at 63% 5%,#12141c50,transparent 70%),#090a0d!important}
+html .q-root.orbit01[data-q-theme=dark]:not(.q-chip-root){
+ --o-dim:#b9bdc3;--o-paper:var(--q-bg);--o-fog:#f4f5f6;--o-line:#ffffff1a;
+ --q-hover:#ffffff0d;--q-active:#383a3f
+}
+html[data-argent-live] .q-root.orbit01[data-q-theme=dark]:not(.q-chip-root){background:var(--q-bg-grad),var(--q-bg)!important}
 html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),html[data-argent-live] .orbit01[data-q-theme=light] .q-pop,html[data-argent-live][data-argent-page=quran] .q-pop[data-q-theme=light]:not(.q-mini){--o-dim:#525a67;--o-paper:#eff1f6;--o-fog:#13151e;--o-line:#0e102431;--q-bg:#edeff5;--q-surface:#fff;--q-text:#181c24;--q-muted:#434b55;--q-faint:#505761;--q-border:#0e10241c;--q-accent:#171b28;--q-hover:#3036570b;--q-active:#dee2ec;--q-on-accent:#fff;--q-edge:#15193144;color:#101420;background:#eff1f6!important}
 .orbit01 .q-layout{gap:14px;padding:20px 30px 14px;max-width:1220px}
 .orbit01 .q-head{padding-top:0}
@@ -4786,7 +4800,7 @@ html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),htm
 .o-body{padding-bottom:8px}
 .o-sky{position:relative;width:min(112%,678px,80vh);aspect-ratio:586/254;isolation:isolate;flex:none;user-select:none}
 .o-sky canvas{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.o-sky .o-plate{mask-image:radial-gradient(ellipse 54% 51% at 50% 51%,black 68%,transparent)}
+.o-sky .o-plate{mask-image:radial-gradient(ellipse 50% 50% at 50% 51%,black 48%,#000d 66%,transparent)}
 [data-q-theme=light] .o-sky .o-plate{mask-image:radial-gradient(ellipse 52% 50% at 50% 51%,black 68%,transparent)}
 .o-control{position:absolute;inset:10% 12%;cursor:grab;touch-action:none;border-radius:52%;outline-offset:0!important}
 .o-control:active{cursor:grabbing}
@@ -4854,6 +4868,8 @@ html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),htm
 .orbit01 .q-list{gap:0;padding:0;scrollbar-width:thin}
 .orbit01 .q-row{min-height:61px;border-bottom:1px solid var(--o-line);border-radius:0;padding-inline:9px}
 .orbit01 .q-row[aria-selected=true]{box-shadow:none;background:linear-gradient(to left,var(--q-hover),transparent);border-radius:10px}
+.orbit01[data-q-theme=dark] .q-row[aria-selected=true]{background:linear-gradient(90deg,#ffffff06,#ffffff12)}
+.orbit01[data-q-theme=dark][dir=ltr] .q-row[aria-selected=true]{background:linear-gradient(270deg,#ffffff06,#ffffff12)}
 .orbit01 .q-row[aria-selected=true]:before{display:none}
 .orbit01 .q-row-primary{font-size:17px}
 [lang=en].orbit01 .q-row-primary{font-size:15px}

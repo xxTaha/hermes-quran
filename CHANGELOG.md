@@ -1,7 +1,8 @@
 # Release notes
 
-## 1.0.1 (unreleased)
+## 1.0.1
 
+- Dark mode uses a charcoal background and silver selection highlights.
 - The player and sleep timer now follow the audio when a surah repeats.
 - Starting a memorization loop from paused audio pauses the other Hermes window.
 - Saved listening times now belong to the selected reciter and surah. Existing positions remain readable.
