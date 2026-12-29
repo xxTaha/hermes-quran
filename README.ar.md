@@ -5,7 +5,7 @@
 <p align="center"><strong>اقرأ المصحف دون اتصال، واستمع إلى ستة قرّاء، وكرّر الآيات التي تريد حفظها.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/xxTaha/hermes-quran/raw/refs/heads/main/desktop/plugin.js"><img alt="تنزيل ملف الإضافة" src="docs/images/download-ar.svg"></a>
+  <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="تنزيل ملف الإضافة" src="docs/images/download-ar.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
@@ -31,7 +31,7 @@
 
 ملف واحد يضم نص المصحف كاملًا. تحتاج التلاوة إلى الإنترنت.
 
-1. افتح [ملف الإضافة](desktop/plugin.js) واضغط **Download raw file**، أو نزّل المستودع من **Code → Download ZIP** وفك الضغط.
+1. نزّل [ملف الإضافة من أحدث إصدار](https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js)، أو نزّل المستودع من **Code → Download ZIP** وفك الضغط.
 2. أغلق التطبيق. أنشئ مجلد `quran` داخل `~/.hermes/desktop-plugins/` وضع فيه ملف `plugin.js`. إذا اخترت مجلدًا آخر لبيانات Hermes فاستخدمه بدلًا من `~/.hermes`.
 3. افتح التطبيق واختر **Quran** من القائمة الجانبية. لتغيير اللغة اضغط **ع** أو **EN** أعلى الصفحة.
 

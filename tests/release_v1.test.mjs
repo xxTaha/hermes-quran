@@ -15,7 +15,9 @@ test('release metadata matches the installer and both download buttons point to 
   for (const name of ['README.md', 'README.ar.md']) {
     const doc = read(name)
     assert.ok(doc.includes('alt="v' + version + '"'))
-    assert.ok(doc.includes('/raw/refs/heads/main/desktop/plugin.js"'))
+    const download = 'https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js'
+    assert.ok(doc.includes(`href="${download}"><img`), name + ' download button')
+    assert.ok(doc.includes(`](${download})`), name + ' installation link')
     assert.ok(doc.includes('/actions/workflows/checks.yml/badge.svg?branch=main'))
     for (const [, path] of doc.matchAll(/src="(docs\/images\/[^"]+)"/g)) assert.ok(readFileSync(new URL('../' + path, import.meta.url)).length)
   }

@@ -5,7 +5,7 @@
 <p align="center"><strong>Read all 114 surahs offline, listen to six reciters and repeat the ayahs you want to memorize.</strong></p>
 
 <p align="center">
-  <a href="https://github.com/xxTaha/hermes-quran/raw/refs/heads/main/desktop/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
+  <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
   <a href="CHANGELOG.md"><img alt="v1.0.1" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
@@ -29,7 +29,7 @@ Especially with Ramadan right around the corner, I hope this benefits others as 
 
 One file includes the complete Arabic text. Streaming requires an internet connection.
 
-1. Download [desktop/plugin.js](desktop/plugin.js) with GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract it.
+1. Download [plugin.js from the latest release](https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js), or use **Code → Download ZIP** and extract it.
 2. With Hermes Desktop closed, put the file at `~/.hermes/desktop-plugins/quran/plugin.js`. Create the `quran` folder if needed. If you use a custom Hermes home, start there instead of `~/.hermes`.
 3. Reopen Hermes Desktop and select **Quran**. Choose **EN** at the top for English.
 
