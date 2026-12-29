@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-labelledby="name">
+<title id="name">القرآن الكريم — Quran for Hermes Desktop</title>
+<defs>
+  <radialGradient id="sky" cx="50%" cy="35%" r="74%">
+    <stop stop-color="#343364"/><stop offset=".62" stop-color="#1b1c41"/><stop offset="1" stop-color="#0d1026"/>
+  </radialGradient>
+  <linearGradient id="gold" x2="0" y2="1">
+    <stop stop-color="#fff5ce"/><stop offset=".65" stop-color="#f2d89d"/><stop offset="1" stop-color="#d8ae6d"/>
+  </linearGradient>
+  <linearGradient id="edge">
+    <stop stop-color="#dcb375"/><stop offset=".38" stop-color="#e0c898" stop-opacity=".14"/>
+    <stop offset=".62" stop-color="#e0c898" stop-opacity=".14"/><stop offset="1" stop-color="#dcb375"/>
+  </linearGradient>
+  <path id="spark" fill="#ffe5ae" stroke="none" d="M0 -8 Q.7 -1 6 0 Q.7 1 0 8 Q-.7 1 -6 0 Q-.7 -1 0 -8Z"/>
+  <g id="petal" fill="none" stroke="#e1c184" stroke-linejoin="round">
+    <path d="M0 -34 L-16 -57 L0 -91 L16 -57Z" fill="#383860"/>
+    <path d="M0 -53 L-40 -95 L-25 -128 L0 -168 L25 -128 L40 -95Z"/>
+    <path d="M0 -84 L-45 -132 L0 -190 L45 -132Z" fill="#37325a" fill-opacity=".42"/>
+    <path d="M0 -100 L-14 -125 L0 -150 L14 -125Z M0 -194 L-31 -213 L0 -244 L31 -213Z"/>
+    <path d="M0 -163 L-96 -230 M0 -163 L96 -230 M-14 -125 L-64 -155 L-80 -193 L0 -221 L80 -193 L64 -155 L14 -125" opacity=".52"/>
+    <circle cy="-126" r="3" fill="#ddb97c"/>
+    <use xlink:href="#spark" y="-205"/>
+  </g>
+  <g id="pair"><use xlink:href="#petal"/><use xlink:href="#petal" transform="rotate(22.5)"/></g>
+  <g id="four"><use xlink:href="#pair"/><use xlink:href="#pair" transform="rotate(45)"/></g>
+  <g id="half"><use xlink:href="#four"/><use xlink:href="#four" transform="rotate(90)"/></g>
+  <g id="side">
+    <g transform="translate(22 130) rotate(11.25)" opacity=".75" stroke-width=".92">
+      <use xlink:href="#half"/><use xlink:href="#half" transform="rotate(180)"/>
+      <circle r="48" stroke="#e3c18b" fill="none"/>
+      <g fill="#282652" stroke="#f6db9d"><path d="M0 -46 L12 -28 L33 -33 L28 -12 L46 0 L28 12 L33 33 L12 28 L0 46 L-12 28 L-33 33 L-28 12 L-46 0 L-28 -12 L-33 -33 L-12 -28Z"/></g>
+      <use xlink:href="#spark" transform="scale(2)"/>
+    </g>
+    <path d="M164 -19Q230 21 242 64T306 130Q254 149 242 196T164 279" fill="none" stroke="#d7bb8c" opacity=".65"/>
+    <path d="M178 -19Q243 21 255 64T322 130Q267 149 255 196T178 279" fill="none" stroke="#d7bb8c" opacity=".32"/>
+    <use xlink:href="#spark" x="306" y="130"/><use xlink:href="#spark" x="366" y="64"/>
+    <use xlink:href="#spark" transform="translate(326 194) scale(.65)"/>
+    <g fill="#fff0ca" opacity=".65">
+      <circle cx="297" cy="68" r="1.5"/><circle cx="354" cy="163" r="1.2"/><circle cx="411" cy="91" r="1.1"/>
+      <circle cx="392" cy="212" r="1.4"/><circle cx="461" cy="55" r=".9"/><circle cx="266" cy="40" r=".9"/>
+      <circle cx="377" cy="107" r=".8"/><circle cx="301" cy="211" r="1.1"/><circle cx="274" cy="179" r=".7"/>
+    </g>
+    <path d="M332 130H433" stroke="#d9b677" opacity=".45"/><path d="M437 130l6 -3 6 3-6 3Z" fill="#e1c184"/>
+  </g>
+</defs>
+<rect width="1200" height="260" fill="url(#sky)"/>
+<use xlink:href="#side"/><use xlink:href="#side" transform="translate(1200 0) scale(-1 1)"/>
+<rect x="10" y="10" width="1180" height="240" fill="none" stroke="url(#edge)"/>
+<g text-anchor="middle">
+  <text x="600" y="135" fill="url(#gold)" font-size="80" font-family="DecoType Naskh, Geeza Pro, Traditional Arabic, serif" direction="rtl" lang="ar">القرآن الكريم</text>
+  <text x="600" y="201" fill="#fff9eb" font-size="32" font-family="Georgia, serif" letter-spacing=".6">Quran for Hermes Desktop</text>
+</g>
+</svg>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quran plugin v1.0 · preview</title>
+<link rel="icon" href="data:,">
+<!-- GENERATED from preview/template.html + preview/preview.src.js + desktop/plugin.js by tools/build-preview.mjs.
+     Do not edit index.html by hand. Opens straight from disk (file://): the plugin is inlined as a data: module.
+     React 18.3.1 comes from a pinned esm.sh build (preview only; the plugin never loads a CDN). -->
+<link rel="preconnect" href="https://esm.sh">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
+    "@hermes/plugin-sdk": "__SDK_URL__",
+    "quran-plugin": "__PLUGIN_URL__"
+  }
+}
+</script>
+<style>
+  :root { color-scheme: light dark; font: 13px/1.5 system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: #d9dce6; color: #1f2338; }
+  body[data-host=dark] { background: #0b0c18; color: #eceefa; }
+  #controls { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; box-sizing: border-box; max-width: 100%; background: #fff; border-bottom: 1px solid #ccd; color: #1f2338; }
+  #controls fieldset { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; border: 0; margin: 0; padding: 0; min-width: 0; max-width: 100%; }
+  #controls legend { float: left; margin-inline-end: 6px; font-weight: 600; }
+  #controls button { font: inherit; padding: 3px 9px; border: 1px solid #99a; border-radius: 6px; background: #f4f5fa; color: #1f2338; cursor: pointer; }
+  #controls button[aria-pressed=true] { background: #5148b8; border-color: #5148b8; color: #fff; }
+  #stage { padding: 16px; overflow-x: auto; }
+  /* The host app's colour drives the plugin theme in Desktop; here the frame mimics the host surface. */
+  #frame { height: 820px; margin: 0 auto; border: 1px dashed #889; color: #1f2338; background: #eef0f6; }
+  body[data-host=dark] #frame { color: #eceefa; background: #15162a; }
+  #bar { display: flex; justify-content: flex-end; height: 26px; margin: 0 auto; border: 1px dashed #889; border-top: 0; background: #e3e5ee; }
+  body[data-host=dark] #bar { background: #1b1c30; }
+  #page { height: 100%; }
+</style>
+</head>
+<body data-host="light">
+<div id="controls" role="toolbar" aria-label="Preview controls">
+  <fieldset><legend>Host theme (detected)</legend>
+    <button type="button" data-group="theme" data-value="light">light</button>
+    <button type="button" data-group="theme" data-value="dark">dark</button></fieldset>
+  <fieldset><legend>Plugin switch (v0.5a)</legend>
+    <button type="button" data-group="pref" data-value="auto">auto</button>
+    <button type="button" data-group="pref" data-value="light">light</button>
+    <button type="button" data-group="pref" data-value="dark">dark</button></fieldset>
+  <fieldset><legend>Language</legend>
+    <button type="button" data-group="lang" data-value="ar">AR</button>
+    <button type="button" data-group="lang" data-value="en">EN</button></fieldset>
+  <fieldset><legend>Width</legend>
+    <button type="button" data-group="width" data-value="wide">wide 1120</button>
+    <button type="button" data-group="width" data-value="narrow">narrow 760</button>
+    <button type="button" data-group="width" data-value="360">360</button></fieldset>
+  <fieldset><legend>State</legend>
+    <button type="button" data-group="state" data-value="idle">idle</button>
+    <button type="button" data-group="state" data-value="playing">playing</button>
+    <button type="button" data-group="state" data-value="paused">paused</button>
+    <button type="button" data-group="state" data-value="buffering">buffering</button>
+    <button type="button" data-group="state" data-value="error">error</button>
+    <button type="button" data-group="state" data-value="range-ended">range ended</button></fieldset>
+  <fieldset><legend>Tab</legend>
+    <button type="button" data-group="tab" data-value="surahs">surahs</button>
+    <button type="button" data-group="tab" data-value="feelings">feelings</button>
+    <button type="button" data-group="tab" data-value="mushaf">mushaf</button></fieldset>
+  <fieldset><legend>Surah (v0.5b)</legend>
+    <button type="button" data-group="surah" data-value="1">1</button>
+    <button type="button" data-group="surah" data-value="2">2</button>
+    <button type="button" data-group="surah" data-value="9">9</button>
+    <button type="button" data-group="surah" data-value="112">112</button></fieldset>
+  <fieldset><legend>Book</legend>
+    <button type="button" data-group="book" data-value="open">open</button>
+    <button type="button" data-group="book" data-value="closed">closed</button>
+    <button type="button" data-group="timings" data-value="ok">timings</button>
+    <button type="button" data-group="timings" data-value="none">no timings</button></fieldset>
+  <fieldset><legend>Book 3D (v0.5c)</legend>
+    <button type="button" data-group="bk" data-value="open">open ▶</button>
+    <button type="button" data-group="bk" data-value="close">close ◀</button>
+    <button type="button" data-group="turn" data-value="next">turn next</button>
+    <button type="button" data-group="turn" data-value="prev">turn prev</button>
+    <button type="button" data-group="motion" data-value="auto">motion auto</button>
+    <button type="button" data-group="motion" data-value="reduce">reduced</button>
+    <button type="button" data-group="freeze" data-value="off">live</button>
+    <button type="button" data-group="freeze" data-value="25">freeze 25%</button>
+    <button type="button" data-group="freeze" data-value="50">50%</button>
+    <button type="button" data-group="freeze" data-value="75">75%</button>
+    <button type="button" data-group="scenario" data-value="follow-2">follow 2 @ 10:11</button></fieldset>
+  <fieldset><legend>v0.3 bugs</legend>
+    <button type="button" data-group="scenario" data-value="bug1-names">1 names</button>
+    <button type="button" data-group="scenario" data-value="bug2-pills">2 pills</button>
+    <button type="button" data-group="scenario" data-value="bug3-wide">3 wide</button>
+    <button type="button" data-group="scenario" data-value="bug4-top">4 top</button>
+    <button type="button" data-group="scenario" data-value="bug5-rows">5 rows</button></fieldset>
+</div>
+<div id="stage">
+  <div id="frame"><div id="page"></div></div>
+  <div id="bar" aria-label="Fake status bar"><span id="chip"></span></div>
+</div>
+<script type="module">
+__PREVIEW_JS__
+</script>
+</body>
+</html>

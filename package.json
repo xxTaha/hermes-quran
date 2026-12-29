@@ -1,0 +1,13 @@
+{
+  "name": "hermes-quran",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "build": "node tools/build-plugin.mjs",
+    "check": "node tools/build-plugin.mjs --check && node --check desktop/plugin.js && node scripts/embed-tanzil.mjs --check && node tools/embed-feelings.mjs --check && node tools/feeling-references.mjs --check",
+    "test": "node --test --test-concurrency=1 tests/",
+    "preview": "node tools/build-preview.mjs"
+  }
+}

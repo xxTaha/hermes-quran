@@ -1,0 +1,73 @@
+<p align="center">
+  <img src="docs/images/quran.svg" width="100%" alt="Quran for Hermes Desktop">
+</p>
+
+<p align="center"><strong>Read all 114 surahs offline, listen to six reciters and repeat the ayahs you want to memorize.</strong></p>
+
+<p align="center"><a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#practice">Memorize</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="SOURCES.md">Sources</a></p>
+
+![Arabic player in dark mode with Al-Baqarah selected and the moon on the playback dial](docs/images/player.jpg)
+
+<p align="center"><sub>Arabic interface in dark mode. Playback times are simulated.</sub></p>
+
+## Why I built this
+
+Honestly, I’ve always had the same issue: having to open YouTube just to put on a Quran recitation or video, and more often than not, I’d simply forget.
+
+A while back, I came across a similar idea, the Radio plugin for Hermes Agent, and it got me thinking. Since I already use Hermes Agent heavily for hours at a time, why not build a Quran plugin so I can start listening at the press of a button, with zero hassle?
+
+Especially with Ramadan right around the corner, I hope this benefits others as well and becomes a source of reward for everyone, Insha'Allah.
+
+## Install
+
+One file includes the complete Arabic text. Streaming requires an internet connection.
+
+1. Download [desktop/plugin.js](desktop/plugin.js) with GitHub’s **Download raw file** button, or use **Code → Download ZIP** and extract it.
+2. With Hermes Desktop closed, put the file at `~/.hermes/desktop-plugins/quran/plugin.js`. Create the `quran` folder if needed. If you use a custom Hermes home, start there instead of `~/.hermes`.
+3. Reopen Hermes Desktop and select **Quran**. Choose **EN** at the top for English.
+
+<details>
+<summary>Install from Terminal on macOS or Linux</summary>
+
+From the extracted folder on macOS or Linux, these commands perform step 2 for a new installation. They stop if the folder already exists.
+
+```sh
+mkdir -p "$HOME/.hermes/desktop-plugins" &&
+mkdir "$HOME/.hermes/desktop-plugins/quran" &&
+cp desktop/plugin.js "$HOME/.hermes/desktop-plugins/quran/plugin.js"
+```
+
+</details>
+
+No build, API key or separate account is required. [Update, remove or troubleshoot](docs/guide.md#installation-help).
+
+<details>
+<summary>Compatibility with older Desktop builds</summary>
+
+You need Hermes Desktop with support for [large disk plugins](https://github.com/NousResearch/hermes-agent/blob/main/apps/desktop/src/contrib/runtime-loader.ts). The file is about 2.0 MB because it includes all 114 surahs. Older builds with a 512 KiB limit need an update.
+
+</details>
+
+## Practice
+
+Search for **112** and select Al-Ikhlas. Start playback, open **Mushaf**, then choose **Memorize** and set ayahs 1–4 to repeat three times. Select **Start loop**. Highlighting, seeking to an ayah and practice loops depend on timing data for the recording.
+
+![English interface in light mode with Al-Fatihah open in the Arabic Mushaf](docs/images/mushaf.jpg)
+
+- **Read offline.** Adjust the type size and return to your last reading position. The plugin checks the bundled text before displaying it.
+- **Listen.** Change speed from 0.75× to 2×, set a sleep timer, or open **Sakina** for a full-screen player. Resume where you paused without autoplay.
+- **Browse by feeling.** Explore 64 listening suggestions across ten themes. The [reference list](docs/feelings-sources.md) explains how each passage was selected. These are prompts for reflection, not religious rulings or medical advice.
+
+## Privacy and sources
+
+The plugin stores preferences and reading and listening positions in local Hermes storage. Your selected feeling is held in memory and cleared when you switch tabs or unload the plugin. No ads or analytics are included.
+
+Audio requires internet access. [MP3Quran](https://www.mp3quran.net/) and its streaming servers receive requests for the catalogue, recordings and timings. These can reveal your IP address and the reciter, surah or ayah range requested. No recordings are bundled.
+
+The Arabic text comes from [Tanzil Project](https://tanzil.net/) (Simple 1.1), reproduced verbatim under [Tanzil’s terms](https://tanzil.net/docs/text_license). The [MIT license](LICENSE) covers original code. See [credits and third-party terms](SOURCES.md).
+
+## Help and contributions
+
+[Report a problem](https://github.com/xxTaha/hermes-quran/issues/new/choose) in Arabic or English. For a text or timing issue, include the surah, ayah number and reciter. [Development and testing](CONTRIBUTING.md) · [Release notes](CHANGELOG.md)
+
+An independent community plugin for Hermes Desktop.

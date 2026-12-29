@@ -1,0 +1,27 @@
+html .q-root.orbit01:not(.q-chip-root){container-type:size;container-name:orbit-page}
+.orbit01 .o-body:has(>.o-foot){min-height:0;max-height:calc(100cqh - var(--o-head-space,68px))}
+@container orbit-page (min-width:860px){
+ .orbit01 .o-body:has(>.o-foot){max-height:100%}
+}
+.o-body:has(>.o-foot) > :not(.o-top),.o-top>.o-info{flex-shrink:0}
+.o-body:has(>.o-foot)>.o-top{min-height:0}
+.o-body:has(>.o-foot)>.o-top>.o-sky{width:auto;height:calc(min(111cqw,600px,71vh) * 254 / 586);flex-shrink:1;min-height:0}
+/* In a single column the orbit must fit its own container, including with a scrollbar. */
+@container orbit-page (width < 860px){
+ .o-body:has(>.o-foot)>.o-top>.o-sky{height:calc(min(100cqw,600px,71vh) * 254 / 586)}
+}
+@media(max-height:705px){
+ .o-body:has(>.o-foot)>.o-top>.o-sky{height:calc(min(100cqw,57vh) * 254 / 586)}
+}
+@media(max-height:740px){
+ .o-body:has(>.s-playing)>.o-top>.o-sky{height:calc(min(99cqw,50vh) * 254 / 586)}
+}
+@container orbit-page (max-height:660px){
+ .orbit01 .q-layout{--o-head-space:54px;padding-block:6px;gap:4px}
+ .orbit01 .o-body:has(>.o-foot){padding-bottom:4px}
+ .orbit01 .o-meta{margin-top:0}
+ .orbit01 .o-meter{margin-block:8px 13px}
+ .orbit01 .o-controls{margin-top:5px}
+ .orbit01 .o-foot{margin-top:5px}
+ .orbit01 .s-playing{margin-top:0}
+}

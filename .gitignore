@@ -1,0 +1,11 @@
+.DS_Store
+*.tmp
+*.swp
+.env
+.env.*
+*.key
+*.pem
+node_modules/
+coverage/
+preview/index.html
+preview/offline.html

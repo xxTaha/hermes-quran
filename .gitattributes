@@ -1,0 +1,9 @@
+# Tanzil text: keep the bytes exactly as downloaded (verbatim copy, no line-ending changes).
+data/tanzil/* -text
+
+# Keep the single-file build reproducible on all platforms.
+*.js text eol=lf
+*.mjs text eol=lf
+*.css text eol=lf
+src/assets/*.jpg binary
+desktop/plugin.js linguist-generated=true
