@@ -21,7 +21,7 @@ function PearlSurface({ player, kind, mini = false }) {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || (!mini && dark)) return undefined
-    let visible = false
+    let visible = typeof IntersectionObserver !== 'function'
     const animate=!reduced && status==='playing'
     const draw = (now) => {
       if (document.hidden || !visible) return

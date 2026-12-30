@@ -151,6 +151,7 @@ function makeOrbitPlate(img) {
   c.width = 586 * 2
   c.height = h * 2
   const ctx = c.getContext('2d')
+  if (!ctx) return null
   ctx.scale(2, 2)
   let seed = 2345
   const R = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)

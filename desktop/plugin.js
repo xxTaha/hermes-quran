@@ -2424,6 +2424,7 @@ function makeOrbitPlate(img) {
   c.width = 586 * 2
   c.height = h * 2
   const ctx = c.getContext('2d')
+  if (!ctx) return null
   ctx.scale(2, 2)
   let seed = 2345
   const R = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296)
@@ -2659,6 +2660,7 @@ const Pearl = (() => {
     const a = document.createElement('canvas')
     a.width = a.height = 680
     const c = a.getContext('2d')
+    if (!c) return null
     const r = 338
     c.translate(340, 340)
     c.beginPath()
@@ -2704,6 +2706,7 @@ const Pearl = (() => {
     canvas.width = Math.max(1, Math.round(w * scale))
     canvas.height = Math.max(1, Math.round(h * scale))
     const c = canvas.getContext('2d')
+    if (!c) return null
     c.setTransform(scale, 0, 0, scale, 0, 0)
     c.translate(x, y)
     mist(c, 0, 0, mini ? w * 0.46 : w * 0.5, mini ? h * 0.48 : h * 0.5, dark ? a[0] : a[2], dark ? 0.26 : 0.67)
@@ -2746,7 +2749,8 @@ const Pearl = (() => {
     const d = mini ? 1 : 1.55
     const dy = practice ? 0 : (mini ? 0.5 : 1.35) * Math.sin(t * 0.79)
 
-    c.drawImage(backdrop(w, h, mini, dark, practice), 0, 0, w, h)
+    const bg = backdrop(w, h, mini, dark, practice)
+    if (bg) c.drawImage(bg, 0, 0, w, h)
 
     c.save()
     c.translate(x, y + dy)
@@ -2777,7 +2781,8 @@ const Pearl = (() => {
     }
     c.restore()
 
-    c.drawImage(globe(dark), -r, -r, 2 * r, 2 * r)
+    const moon = globe(dark)
+    if (moon) c.drawImage(moon, -r, -r, 2 * r, 2 * r)
     ellipse(c, r, r, Math.PI * 1.15, Math.PI * 1.974, '#ffffff', 0.72 * d, 0.86)
     mist(c, r * 0.61, -r * 0.756, r * 0.65, r * 0.48, spark, dark ? 0.24 : 0.4)
     glint(c, 0.663 * r, -0.748 * r, mini ? 4.7 : 8, ice, 0.93)
@@ -2920,7 +2925,7 @@ function PearlSurface({ player, kind, mini = false }) {
   useEffect(() => {
     const canvas = ref.current
     if (!canvas || (!mini && dark)) return undefined
-    let visible = false
+    let visible = typeof IntersectionObserver !== 'function'
     const animate=!reduced && status==='playing'
     const draw = (now) => {
       if (document.hidden || !visible) return
