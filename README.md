@@ -2,7 +2,7 @@
   <img src="docs/images/quran.svg" width="100%" alt="Quran for Hermes Desktop">
 </p>
 
-<p align="center"><strong>Read all 114 surahs offline, listen to six reciters and repeat the ayahs you want to memorize.</strong></p>
+<p align="center"><strong>Listen to the Quran while you work in Hermes.</strong></p>
 
 <p align="center">
   <a href="https://xxtaha.github.io/hermes-quran/install.html"><img alt="Install with Hermes" src="docs/images/install.svg"></a>
@@ -14,9 +14,9 @@
 
 <p align="center"><a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#practice">Memorize</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="SOURCES.md">Sources</a></p>
 
-![Arabic player in dark mode with Al-Baqarah selected and the moon on the playback dial](docs/images/player.jpg)
+<p align="center"><img src="docs/images/mini-player.gif" width="848" alt="Opening the mini player from the bottom bar and starting recitation during a chat"></p>
 
-<p align="center"><sub>Arabic interface in dark mode. Playback times are simulated.</sub></p>
+<p align="center">Click <strong>Quran</strong> in the bottom bar, then press <strong>Play</strong>. Hide the mini player and the recitation continues.</p>
 
 ## Why I built this
 
@@ -60,15 +60,25 @@ You need Hermes Desktop with support for [large disk plugins](https://github.com
 
 </details>
 
-## Practice
+## Listen
 
-Search for **112** and select Al-Ikhlas. Start playback, open **Mushaf**, then choose **Memorize** and set ayahs 1–4 to repeat three times. Select **Start loop**. Highlighting, seeking to an ayah and practice loops depend on timing data for the recording.
+Choose from six reciters, adjust playback speed from 0.75× to 2×, or set a sleep timer. Open **Sakina** for a full-screen player. When you return, press **Play** to resume where you paused.
+
+![Arabic player in dark mode with Al-Baqarah selected and the moon on the playback dial](docs/images/player.jpg)
+
+<p align="center"><sub>Arabic interface in dark mode. Playback times are simulated.</sub></p>
+
+**Browse by feeling.** Explore 64 listening suggestions across ten themes. The [reference list](docs/feelings-sources.md) explains how each passage was selected. These are prompts for reflection, not religious rulings or medical advice.
+
+## Read offline
+
+Read all 114 surahs offline, adjust the text size and return to your last reading position. The plugin checks the bundled text before displaying it.
 
 ![English interface in light mode with Al-Fatihah open in the Arabic Mushaf](docs/images/mushaf.jpg)
 
-- **Read offline.** Adjust the type size and return to your last reading position. The plugin checks the bundled text before displaying it.
-- **Listen.** Change speed from 0.75× to 2×, set a sleep timer, or open **Sakina** for a full-screen player. Resume where you paused without autoplay.
-- **Browse by feeling.** Explore 64 listening suggestions across ten themes. The [reference list](docs/feelings-sources.md) explains how each passage was selected. These are prompts for reflection, not religious rulings or medical advice.
+## Practice
+
+Search for **112** and select Al-Ikhlas. Start playback, open **Mushaf**, then choose **Memorize** and set ayahs 1–4 to repeat three times. Select **Start loop**. Highlighting, seeking to an ayah and practice loops depend on timing data for the recording.
 
 ## Privacy and sources
 
