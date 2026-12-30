@@ -1,5 +1,12 @@
 # Release notes
 
+## 1.0.4
+
+- Register media keys when recitation starts. Leave other players’ media sessions alone when selecting a surah or unloading Quran.
+- Retry the dark player artwork on the next mount after a temporary canvas failure.
+- Draw the mini player waveform and volume rail on first open even when both browser observers are unavailable.
+- Consolidate related source modules and remove unused CSS variables.
+
 ## 1.0.3
 
 - Add two rebindable Hermes Desktop shortcuts for playback and the mini player. Toggling the mini player from chat keeps the draft selection in place.

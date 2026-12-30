@@ -4,7 +4,9 @@ let orbitPlate = null
 function loadOrbitPlate() {
   if (!orbitPlate) {
     const surface = createMoonSurface()
-    orbitPlate = Promise.resolve(surface ? makeOrbitPlate(surface) : null)
+    const plate = surface && makeOrbitPlate(surface)
+    if (!plate) return Promise.resolve(null)
+    orbitPlate = Promise.resolve(plate)
   }
   return orbitPlate
 }

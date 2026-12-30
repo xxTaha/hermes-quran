@@ -45,6 +45,7 @@ function PearlSurface({ player, kind, mini = false }) {
     const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(refresh) : null
     io?.observe(canvas)
     ro?.observe(canvas)
+    if (!io && !ro && kind !== 'moon') refresh() // no initial observer callback
     const signals = kind === 'gain' ? [player.s.muted, player.s.volume] : [player.s.elapsed, player.s.duration]
     const stops = signals.map((sig) => sig.listen(refresh))
     document.addEventListener('visibilitychange', refresh)

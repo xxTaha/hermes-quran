@@ -47,32 +47,52 @@ function createPlaybackBus(channelName, onOtherPlay) {
   }
 }
 
-// Guarded OS MediaSession integration (hardware media keys + Now Playing metadata).
+// MediaSession is shared within the document. Its API has no handler getter,
+// so use the identity of the published metadata as the ownership signal.
 function bindMediaSession(handlers) {
   const ms = globalThis.navigator?.mediaSession
+  let owned = null
+  let disposed = false
+  // The host may keep a wrapper after another owner replaces the metadata.
+  // Empty this map on unload so those wrappers cannot retain the player.
+  const actions = new Map(handlers)
   const registered = []
-  if (ms && typeof ms.setActionHandler === 'function') {
-    for (const [name, fn] of handlers) {
-      try { ms.setActionHandler(name, fn); registered.push(name) } catch { /* unsupported action */ }
-    }
-  }
-  return {
-    update: (playbackState, meta) => {
-      if (!ms) return
-      try {
-        ms.playbackState = playbackState
-        if (meta && typeof globalThis.MediaMetadata === 'function') {
-          ms.metadata = new globalThis.MediaMetadata(meta)
-        }
-      } catch { /* best effort */ }
-    },
-    dispose: () => {
-      if (!ms || typeof ms.setActionHandler !== 'function') return
-      for (const name of registered.splice(0)) {
-        try { ms.setActionHandler(name, null) } catch { /* ignore */ }
+  const isOwner = () => owned !== null && ms.metadata === owned
+
+  function update(playbackState, meta) {
+    if (disposed || !ms || typeof globalThis.MediaMetadata !== 'function') return
+    try {
+      if (!isOwner()) {
+        // Only a confirmed 'playing' event may take an unclaimed session.
+        if (playbackState !== 'playing' || ms.metadata != null || ms.playbackState === 'playing') return
+        registered.length = 0
       }
-    }
+      const next = new globalThis.MediaMetadata(meta)
+      ms.metadata = next
+      owned = next
+      ms.playbackState = playbackState
+      if (registered.length || typeof ms.setActionHandler !== 'function') return
+      for (const name of actions.keys()) {
+        try {
+          ms.setActionHandler(name, () => { if (!disposed && isOwner()) actions.get(name)?.() })
+          registered.push(name)
+        } catch { /* unsupported media key */ }
+      }
+    } catch { /* optional OS integration */ }
   }
+
+  function dispose() {
+    if (disposed) return
+    disposed = true
+    actions.clear()
+    if (!isOwner()) return
+    for (const name of registered) {
+      try { ms.setActionHandler(name, null) } catch { /* unsupported media key */ }
+    }
+    try { ms.playbackState = 'none'; ms.metadata = null } catch { /* best effort */ }
+    owned = null
+  }
+  return { update, dispose }
 }
 
 // Privacy: the chosen feeling lives ONLY in these module atoms (memory). It is never written to

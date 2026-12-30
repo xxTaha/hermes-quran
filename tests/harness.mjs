@@ -35,8 +35,8 @@ FakeAudio.all = []
 export const STUBS = `
 const sdk = globalThis.__QURAN_SDK__ ?? {}
 const useState = (v) => [typeof v === 'function' ? v() : v, () => {}]
-const useEffect = () => {}
-const useRef = (v) => ({ current: v ?? null })
+const useEffect = sdk.testEffect ?? (() => {})
+const useRef = sdk.testRef ?? ((v) => ({ current: v ?? null }))
 const useSyncExternalStore = (subscribe, get) => get()
 // A component's output keeps its input props as a hidden __props (v0.4 tests reach the player through it).
 const jsx = (type, props) => {

@@ -8,7 +8,7 @@
   <a href="https://xxtaha.github.io/hermes-quran/install.html"><img alt="Install with Hermes" src="docs/images/install.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="v1.0.3" src="docs/images/version.svg"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.4" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
