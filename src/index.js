@@ -1,4 +1,4 @@
-import { jsx } from './host.js'
+import { jsx, sdk } from './host.js'
 import { ID, PAGE_PATH } from './core/config.js'
 import { AR } from './data/locales.js'
 import { resetFeelingUi } from './core/state.js'
@@ -24,6 +24,19 @@ export default {
       { id: 'nav', area: 'sidebar.nav', data: { path: PAGE_PATH, label: AR.nav, codicon: 'book' } },
       { id: 'chip', area: 'statusBar.right', order: 20, render: () => jsx(StatusChip, { player }) }
     ]
+    // Let Hermes resolve conflicts, editable targets, rebinding and unload.
+    if (sdk.KEYBINDS_AREA) {
+      const shortcut = (id, label, combo, run) => ({
+        id, area: sdk.KEYBINDS_AREA,
+        data: { id: ID + '.' + id, label, defaults: [combo], run }
+      })
+      const mini = player.s.miniOrigin
+      contributions.push(
+        shortcut('playPause', 'Quran · Play / pause', 'mod+shift+p', player.toggle),
+        shortcut('miniPlayer', 'Quran · Toggle mini player', 'mod+shift+o',
+          () => mini.set(mini.get() ? null : 'shortcut'))
+      )
+    }
     const off = typeof ctx.registerMany === 'function'
       ? ctx.registerMany(contributions)
       : contributions.map((c) => ctx.register(c))

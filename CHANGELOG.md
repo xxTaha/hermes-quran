@@ -1,5 +1,9 @@
 # Release notes
 
+## Unreleased
+
+- Add two rebindable Hermes Desktop shortcuts for playback and the mini player. Toggling the mini player from chat keeps the draft selection in place.
+
 ## 1.0.2
 
 - Add a Desktop plugin manifest for installation from Git and catalog review.

@@ -1,4 +1,4 @@
-import { sdk, useState } from '../host.js'
+import { sdk } from '../host.js'
 import { PAGE_PATH, reciterName } from '../core/config.js'
 import { reciterOf, chipLabel, statusText } from '../core/playback.js'
 import { sleepCountdown } from '../core/ranges.js'
@@ -22,7 +22,9 @@ export function StatusChip({ player }) {
   useAtom(player.s.surahsEn)
   const pct = useAtom(player.s.pct)
   const { lang, t } = useLang(player)
-  const [open, setOpen] = useState(false)
+  const origin = useAtom(player.s.miniOrigin)
+  const open = !!origin
+  const setOpen = (next) => player.s.miniOrigin.set(next ? 'chip' : null)
   const name = player.surahName(n, lang)
   const r = reciterOf(reciterId)
   const hot = status === 'playing' || status === 'buffering'
@@ -33,7 +35,7 @@ export function StatusChip({ player }) {
   }, status === 'error' ? icon('alert', 12) : icon('book', 12), h('span', null, chipLabel(status, name)), hot?h(PearlLevels):null)
   // The chip itself stays host-native (no palette); only its popover is a themed `.q-pop`.
   return h('span', { className: 'q-chip-root' },
-    h(Pop, { player, open, onOpenChange: setOpen, trigger, label: t.region, side: 'top', align: 'center', className: 'q-mini', style: { '--q-pct': pct } },
+    h(Pop, { player, open, keepFocus: origin === 'shortcut', onOpenChange: setOpen, trigger, label: t.region, side: 'top', align: 'center', className: 'q-mini', style: { '--q-pct': pct } },
       h('div',{className:'p-content'},
       h(PearlSurface,{player,kind:'moon',mini:true}),
       h('div',{className:'p-title'},

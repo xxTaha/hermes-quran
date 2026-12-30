@@ -62,6 +62,8 @@ You need Hermes Desktop with support for [large disk plugins](https://github.com
 
 ## Listen
 
+**While typing in Hermes**, press <kbd>⌘ Shift P</kbd> to play or pause and <kbd>⌘ Shift O</kbd> to show or hide the mini player. On Windows and Linux, use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>. These shortcuts require the Git build and a version of Hermes Desktop that supports plugin keybindings.
+
 Choose from six reciters, adjust playback speed from 0.75× to 2×, or set a sleep timer. Open **Sakina** for a full-screen player. When you return, press **Play** to resume where you paused.
 
 ![Arabic player in dark mode with Al-Baqarah selected and the moon on the playback dial](docs/images/player.jpg)

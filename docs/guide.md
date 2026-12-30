@@ -14,6 +14,17 @@ Changing the reciter starts the recording at the beginning. On reopening, a save
 
 ## Keyboard shortcuts
 
+### While typing in Hermes
+
+In Hermes Desktop builds with plugin keybindings, these shortcuts work even while you type in chat. Search for **Quran** in the keyboard shortcut settings to change or unbind them. The mini player requires the Quran status bar chip.
+
+| Action | macOS | Windows / Linux |
+| --- | --- | --- |
+| Play or pause | ⌘ Shift P | Ctrl Shift P |
+| Show or hide the mini player | ⌘ Shift O | Ctrl Shift O |
+
+### On the Quran page
+
 Use these with focus on the Quran page. Input fields, buttons, dialogs and other interactive controls handle their own keys.
 
 | Key | Action |

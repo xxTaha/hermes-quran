@@ -1436,6 +1436,7 @@ export function createPlayer(ctx) {
   const savedPos = readPos(read(K.pos, null), initReciter)
   const initElapsed = savedPos && savedPos.surah === initSurah && savedPos.time > 0 ? savedPos.time : 0
   const s = {
+    miniOrigin: atom(null), // null, 'chip' or 'shortcut'. Never persisted.
     status: atom('idle'),
     practice: atom(null),
     note: atom(null), // 'sleepFired' until the next user action
@@ -2087,7 +2088,7 @@ function ExternalLink({ player, href, children }) {
 
 // Popover: SDK Popover (Radix) when present, else a minimal inline fallback.
 // The theme comes only from the player's effective `theme` atom (no per-popover DOM detection).
-function Pop({ player, open, onOpenChange, trigger, children, label, side = 'bottom', align = 'start', className = '', style }) {
+function Pop({ player, open, keepFocus = false, onOpenChange, trigger, children, label, side = 'bottom', align = 'start', className = '', style }) {
   const theme = useAtom(player.s.theme)
   const { lang, dir } = useLang(player)
   const { Popover, PopoverTrigger, PopoverContent } = sdk
@@ -2097,7 +2098,16 @@ function Pop({ player, open, onOpenChange, trigger, children, label, side = 'bot
       h(PopoverTrigger, { asChild: true }, trigger),
       h(PopoverContent, {
         side, align, 'aria-label': label,
-        onOpenAutoFocus: className === 'q-mini' ? (e) => { e.preventDefault(); e.target.focus({ preventScroll: true }) } : undefined,
+        onOpenAutoFocus: className === 'q-mini' ? (e) => {
+          e.preventDefault()
+          if (!keepFocus) e.target.focus({ preventScroll: true })
+        } : undefined,
+        // Radix normally restores focus to the trigger, even for a keyboard
+        // toggle from the composer. Leave an existing outside selection alone.
+        onCloseAutoFocus: className === 'q-mini' ? (e) => {
+          const active = document.activeElement
+          if (active && active !== document.body && !e.target.contains(active)) e.preventDefault()
+        } : undefined,
         className: `q-pop ${className}`, 'data-q-theme': theme, style: popStyle
       },
       h('div', { dir, lang, className: 'q-pop-body' }, children)))
@@ -3481,7 +3491,9 @@ export function StatusChip({ player }) {
   useAtom(player.s.surahsEn)
   const pct = useAtom(player.s.pct)
   const { lang, t } = useLang(player)
-  const [open, setOpen] = useState(false)
+  const origin = useAtom(player.s.miniOrigin)
+  const open = !!origin
+  const setOpen = (next) => player.s.miniOrigin.set(next ? 'chip' : null)
   const name = player.surahName(n, lang)
   const r = reciterOf(reciterId)
   const hot = status === 'playing' || status === 'buffering'
@@ -3492,7 +3504,7 @@ export function StatusChip({ player }) {
   }, status === 'error' ? icon('alert', 12) : icon('book', 12), h('span', null, chipLabel(status, name)), hot?h(PearlLevels):null)
   // The chip itself stays host-native (no palette); only its popover is a themed `.q-pop`.
   return h('span', { className: 'q-chip-root' },
-    h(Pop, { player, open, onOpenChange: setOpen, trigger, label: t.region, side: 'top', align: 'center', className: 'q-mini', style: { '--q-pct': pct } },
+    h(Pop, { player, open, keepFocus: origin === 'shortcut', onOpenChange: setOpen, trigger, label: t.region, side: 'top', align: 'center', className: 'q-mini', style: { '--q-pct': pct } },
       h('div',{className:'p-content'},
       h(PearlSurface,{player,kind:'moon',mini:true}),
       h('div',{className:'p-title'},
@@ -5229,6 +5241,19 @@ export default {
       { id: 'nav', area: 'sidebar.nav', data: { path: PAGE_PATH, label: AR.nav, codicon: 'book' } },
       { id: 'chip', area: 'statusBar.right', order: 20, render: () => jsx(StatusChip, { player }) }
     ]
+    // Let Hermes resolve conflicts, editable targets, rebinding and unload.
+    if (sdk.KEYBINDS_AREA) {
+      const shortcut = (id, label, combo, run) => ({
+        id, area: sdk.KEYBINDS_AREA,
+        data: { id: ID + '.' + id, label, defaults: [combo], run }
+      })
+      const mini = player.s.miniOrigin
+      contributions.push(
+        shortcut('playPause', 'Quran · Play / pause', 'mod+shift+p', player.toggle),
+        shortcut('miniPlayer', 'Quran · Toggle mini player', 'mod+shift+o',
+          () => mini.set(mini.get() ? null : 'shortcut'))
+      )
+    }
     const off = typeof ctx.registerMany === 'function'
       ? ctx.registerMany(contributions)
       : contributions.map((c) => ctx.register(c))

@@ -91,7 +91,7 @@ function ExternalLink({ player, href, children }) {
 
 // Popover: SDK Popover (Radix) when present, else a minimal inline fallback.
 // The theme comes only from the player's effective `theme` atom (no per-popover DOM detection).
-function Pop({ player, open, onOpenChange, trigger, children, label, side = 'bottom', align = 'start', className = '', style }) {
+function Pop({ player, open, keepFocus = false, onOpenChange, trigger, children, label, side = 'bottom', align = 'start', className = '', style }) {
   const theme = useAtom(player.s.theme)
   const { lang, dir } = useLang(player)
   const { Popover, PopoverTrigger, PopoverContent } = sdk
@@ -101,7 +101,16 @@ function Pop({ player, open, onOpenChange, trigger, children, label, side = 'bot
       h(PopoverTrigger, { asChild: true }, trigger),
       h(PopoverContent, {
         side, align, 'aria-label': label,
-        onOpenAutoFocus: className === 'q-mini' ? (e) => { e.preventDefault(); e.target.focus({ preventScroll: true }) } : undefined,
+        onOpenAutoFocus: className === 'q-mini' ? (e) => {
+          e.preventDefault()
+          if (!keepFocus) e.target.focus({ preventScroll: true })
+        } : undefined,
+        // Radix normally restores focus to the trigger, even for a keyboard
+        // toggle from the composer. Leave an existing outside selection alone.
+        onCloseAutoFocus: className === 'q-mini' ? (e) => {
+          const active = document.activeElement
+          if (active && active !== document.body && !e.target.contains(active)) e.preventDefault()
+        } : undefined,
         className: `q-pop ${className}`, 'data-q-theme': theme, style: popStyle
       },
       h('div', { dir, lang, className: 'q-pop-body' }, children)))

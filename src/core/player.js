@@ -31,6 +31,7 @@ export function createPlayer(ctx) {
   const savedPos = readPos(read(K.pos, null), initReciter)
   const initElapsed = savedPos && savedPos.surah === initSurah && savedPos.time > 0 ? savedPos.time : 0
   const s = {
+    miniOrigin: atom(null), // null, 'chip' or 'shortcut'. Never persisted.
     status: atom('idle'),
     practice: atom(null),
     note: atom(null), // 'sleepFired' until the next user action
