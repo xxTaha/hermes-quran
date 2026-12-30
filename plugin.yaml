@@ -1,5 +1,5 @@
 name: quran
-version: "1.0.2"
+version: "1.0.3"
 description: "Read all 114 surahs offline, stream six reciters and repeat ayah ranges in Hermes Desktop. Arabic and English UI. Catalogue, audio and timing requests go to MP3Quran."
 author: xxTaha
 homepage: https://github.com/xxTaha/hermes-quran

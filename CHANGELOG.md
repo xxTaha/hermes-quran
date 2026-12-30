@@ -1,8 +1,9 @@
 # Release notes
 
-## Unreleased
+## 1.0.3
 
 - Add two rebindable Hermes Desktop shortcuts for playback and the mini player. Toggling the mini player from chat keeps the draft selection in place.
+- Show the mini player in both READMEs with localized GIFs, refresh the Mushaf screenshot and clarify the memorization steps.
 
 ## 1.0.2
 

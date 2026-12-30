@@ -8,7 +8,7 @@
   <a href="https://xxtaha.github.io/hermes-quran/install.html"><img alt="Install with Hermes" src="docs/images/install.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="Download plugin.js" src="docs/images/download.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="v1.0.2" src="docs/images/version.svg"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.3" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
@@ -62,7 +62,7 @@ You need Hermes Desktop with support for [large disk plugins](https://github.com
 
 ## Listen
 
-**While typing in Hermes**, press <kbd>⌘ Shift P</kbd> to play or pause and <kbd>⌘ Shift O</kbd> to show or hide the mini player. On Windows and Linux, use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>. These shortcuts require the Git build and a version of Hermes Desktop that supports plugin keybindings.
+**While typing in Hermes**, press <kbd>⌘ Shift P</kbd> to play or pause and <kbd>⌘ Shift O</kbd> to show or hide the mini player. On Windows and Linux, use <kbd>Ctrl</kbd> instead of <kbd>⌘</kbd>. These shortcuts work in Hermes Desktop versions that support plugin keybindings.
 
 Choose from six reciters, adjust playback speed from 0.75× to 2×, or set a sleep timer. Open **Sakina** for a full-screen player. When you return, press **Play** to resume where you paused.
 

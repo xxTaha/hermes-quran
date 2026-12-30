@@ -8,7 +8,7 @@
   <a href="https://xxtaha.github.io/hermes-quran/install.html?lang=ar"><img alt="التثبيت عبر Hermes" src="docs/images/install-ar.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/releases/latest/download/plugin.js"><img alt="تنزيل ملف الإضافة" src="docs/images/download-ar.svg"></a>
   <a href="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml"><img alt="Plugin checks" src="https://github.com/xxTaha/hermes-quran/actions/workflows/checks.yml/badge.svg?branch=main"></a>
-  <a href="CHANGELOG.md"><img alt="v1.0.2" src="docs/images/version.svg"></a>
+  <a href="CHANGELOG.md"><img alt="v1.0.3" src="docs/images/version.svg"></a>
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
@@ -64,7 +64,7 @@ cp desktop/plugin.js "$HOME/.hermes/desktop-plugins/quran/plugin.js"
 
 ## الاستماع
 
-**أثناء الكتابة في Hermes**، اضغط <kbd>⌘ Shift P</kbd> للتشغيل أو الإيقاف المؤقت، و<kbd>⌘ Shift O</kbd> لإظهار المشغّل المصغّر أو إخفائه. على Windows وLinux استخدم <kbd>Ctrl</kbd> بدلًا من <kbd>⌘</kbd>. تتطلّب هذه الاختصارات نسخة الإضافة من Git ودعم اختصارات الإضافات في Hermes Desktop.
+**أثناء الكتابة في Hermes**، اضغط <kbd>⌘ Shift P</kbd> للتشغيل أو الإيقاف المؤقت، و<kbd>⌘ Shift O</kbd> لإظهار المشغّل المصغّر أو إخفائه. على Windows وLinux استخدم <kbd>Ctrl</kbd> بدلًا من <kbd>⌘</kbd>. تعمل هذه الاختصارات في إصدارات Hermes Desktop التي تدعم اختصارات الإضافات.
 
 اختر من بين ستة قرّاء، واضبط سرعة التلاوة من 0.75× إلى 2×. يمكنك ضبط مؤقّت للنوم أو فتح **السكينة** بملء الشاشة. عند العودة، اضغط زر التشغيل لتكمل من حيث توقّفت.
 
