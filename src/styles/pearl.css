@@ -67,7 +67,7 @@ html body .q-pop.q-mini[data-q-theme]{
 }
 /* Full daylight. Sakina and the user's night deck retain the Orbit 02 artwork. */
 html body .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),html[data-argent-live] body .q-root.orbit01[data-q-theme=light]:not(.q-chip-root){
- --o-dim:#59595d;--o-paper:#f1f1f2;--o-fog:#1c1c1f;--o-line:#44444825;
+ --o-dim:#59595d;--o-fog:#1c1c1f;--o-line:#44444825;
  --q-bg:#f1f1f2;--q-surface:#fcfcfc;--q-text:#1c1c1f;--q-muted:#505053;--q-faint:#59595d;
  --q-accent:#303033;--q-hover:#44444813;--q-active:#e4e4e6;--q-on-accent:#fff;--q-edge:#44444849;
  color:#1c1c1f;background:linear-gradient(116deg,#fcfcfc,#f1f1f2 75%)!important

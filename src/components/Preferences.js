@@ -1,4 +1,4 @@
-import { LANGS, THEME_PREFS, themeKey } from '../core/preferences.js'
+import { LANGS, THEME_PREFS, themeKey } from '../core/storage.js'
 import { T } from '../data/locales.js'
 import { useAtom } from '../core/state.js'
 import { h, useLang, PATHS } from './shared.js'

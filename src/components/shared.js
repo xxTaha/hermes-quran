@@ -109,7 +109,7 @@ function Pop({ player, open, keepFocus = false, onOpenChange, trigger, children,
         // toggle from the composer. Leave an existing outside selection alone.
         onCloseAutoFocus: className === 'q-mini' ? (e) => {
           const active = document.activeElement
-          if (active && active !== document.body && !e.target.contains(active)) e.preventDefault()
+          if (active && active !== document.body && !e.target?.contains?.(active)) e.preventDefault()
         } : undefined,
         className: `q-pop ${className}`, 'data-q-theme': theme, style: popStyle
       },

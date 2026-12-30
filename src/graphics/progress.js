@@ -1,5 +1,4 @@
-import { orbitTrack } from './orbit.js'
-import { practiceOverlay } from './markers.js'
+import { orbitTrack, practiceOverlay } from './orbit.js'
 
 function paintProgress(ctx,p,t,animate,angle,holding,points){
  ctx.setTransform(2,0,0,2,0,-94)

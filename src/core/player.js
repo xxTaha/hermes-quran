@@ -2,12 +2,14 @@ import {
   surahRequest, reciterName, WATCHDOG_MS, RETRY_DELAY_MS, MAX_RETRIES, BUFFER_SHOW_MS,
   VOLUME_SAVE_MS, SURAH_COUNT, DEFAULT_RECITER, DEFAULT_REPEAT, DEFAULT_RATE, validRate, stepRate
 } from './config.js'
-import { POS_SAVE_INTERVAL_S, readPos, DEFAULT_FONT_SCALE, clampFontScale, K } from './storage.js'
-import { DEFAULT_LANG, validLang, DEFAULT_THEME_PREF, validThemePref, resolveTheme } from './preferences.js'
+import {
+  DEFAULT_LANG, validLang, DEFAULT_THEME_PREF, validThemePref, resolveTheme,
+  POS_SAVE_INTERVAL_S, readPos, DEFAULT_FONT_SCALE, clampFontScale, K
+} from './storage.js'
 import { parseFallback, parseSurahs, fallbackEn, parseSurahsEn } from './catalogue.js'
 import { httpsUrl, mediaErrorText, clampVolume, clampSurah, validReciter, validRepeat, reciterOf, prevAction, afterEnded, pctOf } from './playback.js'
 import { cleanPick, createRangeQueue } from './ranges.js'
-import { atom, laterFn, listenFn, asCancel } from './state.js'
+import { atom, laterFn, listenFn, asCancel, createPlaybackBus, bindMediaSession } from './state.js'
 import { getJson, createMetadata } from './metadata.js'
 import { createSleepTimer } from './sleep.js'
 import { createPracticeLoop } from './practice.js'
@@ -90,21 +92,9 @@ export function createPlayer(ctx) {
   let cancelVolumeSave = null
   const unlisten = []
 
-  // Coordinate playback across desktop windows so two recitations never overlap.
-  const windowId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
-  let bus = null
-  try {
-    if (typeof globalThis.BroadcastChannel === 'function') {
-      bus = new globalThis.BroadcastChannel(PLAYBACK_CHANNEL)
-      bus.unref?.()
-      bus.onmessage = (event) => {
-        if (event.data?.type === 'play' && event.data.sender !== windowId && ACTIVE.has(s.status.get())) {
-          pauseForOtherWindow()
-        }
-      }
-    }
-  } catch { bus = null }
-  const announcePlay = () => { try { bus?.postMessage({ type: 'play', sender: windowId }) } catch { /* ignore */ } }
+  const bus = createPlaybackBus(PLAYBACK_CHANNEL, () => {
+    if (ACTIVE.has(s.status.get())) pauseForOtherWindow()
+  })
 
   const surah = () => s.surahs.get()[s.surahNo.get() - 1] ?? parseFallback()[s.surahNo.get() - 1]
   const surahName = (n, lang = s.lang.get()) => (lang === 'en'
@@ -121,13 +111,27 @@ export function createPlayer(ctx) {
   })
   const { setSleep } = sleepTimer
 
+  const mediaSession = bindMediaSession([
+    ['play', () => { if (!ACTIVE.has(s.status.get())) toggle() }],
+    ['pause', () => { if (ACTIVE.has(s.status.get())) toggle() }],
+    ['previoustrack', prev],
+    ['nexttrack', next]
+  ])
+  const updateMediaSession = () => {
+    const st = s.status.get()
+    const lang = s.lang.get()
+    mediaSession.update(
+      st === 'playing' || st === 'buffering' ? 'playing' : st === 'paused' ? 'paused' : 'none',
+      { title: surahName(s.surahNo.get(), lang), artist: reciterName(reciterOf(s.reciterId.get()), lang, true), album: 'Quran' }
+    )
+  }
+
   const clearTimers = () => {
     practiceLoop.cancelCue()
     rangeQueue.cancelRangeStop()
     for (const c of [cancelWatchdog, cancelRetry, cancelBuffer]) c?.()
     cancelWatchdog = cancelRetry = cancelBuffer = null
   }
-
   const applyVolume = () => {
     if (!audio) return
     audio.volume = s.volume.get() / 100
@@ -146,32 +150,12 @@ export function createPlayer(ctx) {
     const reciter = audio?.src ? audioReciter : s.reciterId.get()
     write(K.pos, { reciter, surah: s.surahNo.get(), time: Math.round(t * 10) / 10 })
   }
-  const clearPos = () => {
-    lastPosSave = -1
-    write(K.pos, null)
-  }
+  const clearPos = () => { lastPosSave = -1; write(K.pos, null) }
   const releaseAudio = () => {
     if (!audio) return
     audio.pause()
     audio.removeAttribute('src')
     audio.load()
-  }
-
-  function updateMediaSession() {
-    const ms = globalThis.navigator?.mediaSession
-    if (!ms) return
-    try {
-      const st = s.status.get()
-      ms.playbackState = st === 'playing' || st === 'buffering' ? 'playing' : st === 'paused' ? 'paused' : 'none'
-      if (typeof globalThis.MediaMetadata === 'function') {
-        const lang = s.lang.get()
-        ms.metadata = new globalThis.MediaMetadata({
-          title: surahName(s.surahNo.get(), lang),
-          artist: reciterName(reciterOf(s.reciterId.get()), lang, true),
-          album: 'Quran'
-        })
-      }
-    } catch { /* best effort */ }
   }
 
   const rangeQueue = createRangeQueue({
@@ -256,7 +240,6 @@ export function createPlayer(ctx) {
     const st = s.status.get()
     if (st === 'error' || st === 'idle' || st === 'ended') return
     // Invalidate the rejected play promise and fetch before aborting this attempt.
-    // Otherwise an abort after the watchdog can consume the retry by itself.
     const nextAttempt = ++token
     clearTimers()
     abort?.abort(); abort = null
@@ -303,10 +286,11 @@ export function createPlayer(ctx) {
   // All play attempts, including a replay after Chromium's natural pause,
   // must wait for "playing" and coordinate with the other desktop windows.
   async function playAudio() {
+    if (!audio) return
     const my = token
     s.status.set('loading')
     if (!cancelWatchdog) armWatchdog(my)
-    announcePlay()
+    bus.announce()
     try {
       await audio.play()
     } catch (err) {
@@ -324,6 +308,14 @@ export function createPlayer(ctx) {
     attempt = 0
     s.status.set(status)
     updateMediaSession()
+  }
+
+  function pauseWhileLoading() {
+    const at = s.elapsed.get()
+    const practice = s.practice.get()
+    halt('paused')
+    s.elapsed.set(at)
+    s.practice.set(practice)
   }
 
   // keepPick: stay in the feeling list (retry/resume of the same pick); any other start leaves it.
@@ -381,19 +373,8 @@ export function createPlayer(ctx) {
 
   function pauseForOtherWindow() {
     const st = s.status.get()
-    if (st === 'playing' || st === 'buffering') {
-      clearTimers()
-      s.status.set('paused')
-      audio?.pause()
-      return
-    }
-    if (st === 'loading') {
-      const at = s.elapsed.get()
-      const practice = s.practice.get()
-      halt('paused')
-      s.elapsed.set(at)
-      s.practice.set(practice)
-    }
+    if (st === 'playing' || st === 'buffering') { clearTimers(); s.status.set('paused'); audio?.pause(); return }
+    if (st === 'loading') pauseWhileLoading()
   }
 
   function toggle() {
@@ -403,14 +384,7 @@ export function createPlayer(ctx) {
     if ((st === 'idle' || st === 'ended') && s.range.get()) return void rangeQueue.playPick(s.range.get())
     if (st === 'idle' || st === 'ended') return start(s.surahNo.get(), st === 'ended' ? 0 : s.elapsed.get())
     if (st === 'playing' || st === 'buffering') { clearTimers(); s.status.set('paused'); audio?.pause(); return }
-    if (st === 'loading') {
-      const at = s.elapsed.get()
-      const practice = s.practice.get()
-      halt('paused')
-      s.elapsed.set(at)
-      s.practice.set(practice)
-      return
-    }
+    if (st === 'loading') { pauseWhileLoading(); return }
     if (st === 'paused') {
       if ((!audio || !audio.src) && s.range.get()) return void rangeQueue.resumePick(s.elapsed.get())
       if (!audio || !audio.src) {
@@ -505,9 +479,7 @@ export function createPlayer(ctx) {
     applyRate()
     return r
   }
-  function stepRateBy(dir) {
-    return setRate(stepRate(s.rate.get(), dir))
-  }
+  function stepRateBy(dir) { return setRate(stepRate(s.rate.get(), dir)) }
   function setFontScale(v) {
     const f = clampFontScale(v)
     s.fontScale.set(f)
@@ -543,22 +515,6 @@ export function createPlayer(ctx) {
     return true
   }
 
-  const ms = globalThis.navigator?.mediaSession
-  if (ms && typeof ms.setActionHandler === 'function') {
-    const actions = [
-      ['play', () => { if (!ACTIVE.has(s.status.get())) toggle() }],
-      ['pause', () => { if (ACTIVE.has(s.status.get())) toggle() }],
-      ['previoustrack', prev],
-      ['nexttrack', next]
-    ]
-    for (const [name, fn] of actions) {
-      try { ms.setActionHandler(name, fn) } catch { /* unsupported action */ }
-    }
-    unlisten.push(() => {
-      for (const [name] of actions) { try { ms.setActionHandler(name, null) } catch { /* ignore */ } }
-    })
-  }
-
   if (typeof globalThis.addEventListener === 'function') {
     const onLeave = () => { if (s.status.get() === 'playing' || s.status.get() === 'paused' || s.status.get() === 'buffering') savePos(true) }
     unlisten.push(listen(globalThis, 'pagehide', onLeave))
@@ -569,11 +525,12 @@ export function createPlayer(ctx) {
     metadata.dispose()
     if (s.status.get() === 'playing' || s.status.get() === 'paused' || s.status.get() === 'buffering') savePos(true)
     halt('idle')
+    s.miniOrigin.set(null)
     rangeQueue.clearPick()
     sleepTimer.dispose()
     cancelVolumeSave?.()
-    try { bus?.close() } catch { /* ignore */ }
-    bus = null
+    bus.close()
+    mediaSession.dispose()
     for (const off of unlisten.splice(0)) typeof off === 'function' && off()
     audio = null
   }

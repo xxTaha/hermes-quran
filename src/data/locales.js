@@ -1,4 +1,4 @@
-import { validLang } from '../core/preferences.js'
+import { validLang } from '../core/storage.js'
 
 // Offline fallback: name:ayahs:k(makki)|d(madani), mushaf order. Copied from GET /v4/surahs on 9 Dec 2026.
 const FALLBACK_SURAHS =

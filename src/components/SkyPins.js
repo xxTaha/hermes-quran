@@ -1,6 +1,6 @@
 import { useRef } from '../host.js'
 import { h } from './shared.js'
-import { orbitCoord, fastCoords } from '../graphics/markers.js'
+import { orbitCoord, fastCoords } from '../graphics/orbit.js'
 
 function SkyPins({ points, edit, adjust, rows, first, last, total, t, duration }) {
   const ref = useRef(null)

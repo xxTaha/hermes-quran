@@ -3,9 +3,8 @@ import { reciterName } from '../core/config.js'
 import { reciterOf } from '../core/playback.js'
 import { useAtom } from '../core/state.js'
 import { h, useLang, toneIcon } from './shared.js'
-import { TransportRow, StatusLine } from './Transport.js'
+import { TransportRow, StatusLine, OrbitVolume } from './Transport.js'
 import { OrbitSky } from './OrbitSky.js'
-import { OrbitVolume } from './Volume.js'
 import { useReducedMotion } from './motion.js'
 
 // Layers are drawn once at the window's native resolution. Only their transforms animate.

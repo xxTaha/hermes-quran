@@ -1,6 +1,5 @@
 import { SURAHS_REQUEST, timingsRequest, TIMINGS_TIMEOUT_MS } from './config.js'
-import { K } from './storage.js'
-import { validLang } from './preferences.js'
+import { K, validLang } from './storage.js'
 import { parseSurahs, SURAHS_EN_REQUEST, parseSurahsEn } from './catalogue.js'
 import { parseTimings } from './timings.js'
 

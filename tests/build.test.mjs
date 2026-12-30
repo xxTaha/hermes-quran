@@ -34,7 +34,7 @@ function sourceHooks(loaded) {
         loaded.add(url)
         const body = generated(url)
         if (url === 'quran:text') {
-          const helper = new URL('mushaf/encoding.js', root)
+          const helper = new URL('mushaf/text.js', root)
           return code("import { lazySurahs } from '" + helper + "'\n" + body)
         }
         return code(body)

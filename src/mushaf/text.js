@@ -1,9 +1,36 @@
-import { TEXT_MODE, MARKER_MODE } from './encoding.js'
 import { QT_SHA256, QT } from 'quran:text'
+
+// ---------------------------------------------------------------------------------------------
+// Quran text: lazy UTF-8 Base64 decoder, verbatim access, tokenization, and SHA-256 gate.
+// Rule: never render text unless verifyText() said 'text'. Nothing here touches QT at import time.
+// ---------------------------------------------------------------------------------------------
+export const TEXT_MODE = 'text'
+export const MARKER_MODE = 'markers'
+
+// Preserve QT[index] and QT.join() without decoding the Mushaf at plugin startup.
+// Replace each getter with the decoded string after its first successful read.
+export function lazySurahs(encoded) {
+  const result = []
+  let decoder
+  encoded.forEach((value, index) => {
+    Object.defineProperty(result, index, {
+      enumerable: true, configurable: true,
+      get() {
+        decoder ??= new TextDecoder('utf-8', { fatal: true })
+        const bytes = Uint8Array.fromBase64
+          ? Uint8Array.fromBase64(value)
+          : Uint8Array.from(atob(value), (c) => c.charCodeAt(0))
+        const text = decoder.decode(bytes)
+        Object.defineProperty(result, index, { value: text, configurable: false })
+        return text
+      }
+    })
+  })
+  return result
+}
 
 const qtSurahs = new Map()
 // Ayah texts of surah n (1..114), index 0 = ayah 1. Touches only QT[n-1], split once on first use.
-// A fresh array each call; [] for a bad n.
 export function getSurahAyahs(n) {
   const k = Number(n)
   if (!Number.isInteger(k) || k < 1 || k > QT.length) return []
@@ -12,6 +39,7 @@ export function getSurahAyahs(n) {
 }
 // The whole text as one string (what QT_SHA256 covers). Built on demand only.
 export const quranText = () => QT.join('\n')
+
 // Tanzil prefixes the basmalah to ayah 1 of every surah except 1 (where it IS ayah 1) and 9 (none).
 // It is sliced from the data (first 4 words), never compared to a constant.
 export const BASMALAH_WORDS = 4
@@ -22,8 +50,9 @@ export function splitBasmalah(surah, ayah1) {
   if (words.length <= BASMALAH_WORDS) return { basm: null, rest: text }
   return { basm: words.slice(0, BASMALAH_WORDS).join(' '), rest: words.slice(BASMALAH_WORDS).join(' ') }
 }
-// Tokens for line breaking: split on U+0020 only. A token made only of U+06D6–U+06ED (pause marks, sajdah sign)
-// glues to the previous word; U+06DE (rub el-hizb) glues to the next. tokens.join(' ') === text, always.
+
+// Tokens for line breaking: split on U+0020 only. Pause marks (U+06D6–U+06ED) glue to previous word;
+// U+06DE (rub el-hizb) glues to next. tokens.join(' ') === text, always.
 const MARK_ONLY = /^[\u06D6-\u06ED]+$/
 export function tokenizeAyah(text) {
   const out = []
@@ -37,11 +66,11 @@ export function tokenizeAyah(text) {
   if (pending !== null) { if (out.length) out[out.length - 1] += ` ${pending}`; else out.push(pending) }
   return out
 }
+
 const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')
 // Runtime gate: SHA-256 of the bundled text must equal the pinned hash. Any mismatch or error -> marker mode.
-// The default call (bundled text) is computed once per app session, on first book open, and yields first
-// (setTimeout 0) so the hash never runs at import or inside the first paint. `text` may be a string or a thunk.
 let qtVerdict = null
+let qtVerdictNow = null
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
 export function verifyText({ text = quranText, sha = QT_SHA256, subtle = globalThis.crypto?.subtle } = {}) {
   const run = async () => {
@@ -58,6 +87,4 @@ export function verifyText({ text = quranText, sha = QT_SHA256, subtle = globalT
   qtVerdict ??= run().then((v) => { qtVerdictNow = v; return v })
   return qtVerdict
 }
-// The settled verdict of the bundled text, or null while unknown (lets a remount render at once).
-let qtVerdictNow = null
 export const textVerdict = () => qtVerdictNow

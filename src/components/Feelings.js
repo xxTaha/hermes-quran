@@ -1,5 +1,5 @@
 import { useEffect, useRef } from '../host.js'
-import { DEFAULT_LANG, validLang } from '../core/preferences.js'
+import { DEFAULT_LANG, validLang } from '../core/storage.js'
 import { FEELINGS } from 'quran:feelings'
 import { cleanPick, samePick, rangeLabel, basisLabel, feelingText, picksOf } from '../core/ranges.js'
 import { useAtom, feelingUi } from '../core/state.js'

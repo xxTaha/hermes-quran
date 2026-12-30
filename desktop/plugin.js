@@ -93,41 +93,18 @@ export const stepRate = (cur, dir) => {
   if (dir < 0) return [...SPEEDS].reverse().find((s) => s < r - 0.001) ?? SPEEDS[0]
   return r
 }
-export const POS_SAVE_INTERVAL_S = 5
-export const readPos = (v, reciter) => {
-  if (!v || typeof v !== 'object') return null
-  if (reciter !== undefined && v.reciter !== undefined && v.reciter !== reciter) return null
-  const surah = v.surah, time = v.time
-  if (!Number.isInteger(surah) || surah < 1 || surah > SURAH_COUNT) return null
-  if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) return null
-  return { surah, time: Math.round(time * 10) / 10 }
-}
-export const FONT_SCALE_MIN = 0.85
-export const FONT_SCALE_MAX = 1.35
-export const FONT_SCALE_STEP = 0.1
-export const DEFAULT_FONT_SCALE = 1
-export const clampFontScale = (v) => (typeof v === 'number' && Number.isFinite(v)
-  ? Math.max(FONT_SCALE_MIN, Math.min(FONT_SCALE_MAX, Math.round(v * 100) / 100))
-  : DEFAULT_FONT_SCALE)
-
-// Storage keys (ctx.storage is plugin-scoped; `local.` prefix as in the built-in Radio).
-// v0.4: `lang` (ar|en) and the EN surah-name cache join the same prefix.
-// Positions saved before 1.0.1 contain only surah and time, without the reciter.
-export const K = { reciter: 'local.reciter', surah: 'local.surah', volume: 'local.volume', muted: 'local.muted', repeat: 'local.repeat', surahs: 'local.surahs', lang: 'local.lang', surahsEn: 'local.surahsEn', theme: 'local.theme', book: 'local.book', rate: 'local.rate', pos: 'local.pos', fontScale: 'local.fontScale' }
+// Persisted preference validators, defaults, and storage keys.
 export const LANGS = ['ar', 'en']
 export const DEFAULT_LANG = 'ar'
 export const validLang = (l) => (LANGS.includes(l) ? l : DEFAULT_LANG)
-// v0.5a theme switch: the stored preference; unknown or missing -> 'auto'.
+
 export const THEME_PREFS = ['auto', 'light', 'dark']
 export const DEFAULT_THEME_PREF = 'auto'
 export const validThemePref = (p) => (THEME_PREFS.includes(p) ? p : DEFAULT_THEME_PREF)
-// Effective theme: 'auto' follows the host (detected); 'light'/'dark' win over it. Junk detected -> light.
 export const resolveTheme = (pref, detected) => {
   const p = validThemePref(pref)
   return p === 'auto' ? (detected === 'dark' ? 'dark' : 'light') : p
 }
-// Radiogroup keys (§1 a11y): arrows follow the UI direction (ArrowLeft is "next" in AR), Home/End jump.
-// Returns the new pref, or null when the key is not handled.
 export function themeKey(key, current, lang = DEFAULT_LANG) {
   const i = THEME_PREFS.indexOf(validThemePref(current))
   const n = THEME_PREFS.length
@@ -137,6 +114,33 @@ export function themeKey(key, current, lang = DEFAULT_LANG) {
   if (key === 'Home') return THEME_PREFS[0]
   if (key === 'End') return THEME_PREFS[n - 1]
   return null
+}
+
+export const POS_SAVE_INTERVAL_S = 5
+export const readPos = (v, reciter) => {
+  if (!v || typeof v !== 'object') return null
+  if (reciter !== undefined && v.reciter !== undefined && v.reciter !== reciter) return null
+  const surah = v.surah
+  const time = v.time
+  if (!Number.isInteger(surah) || surah < 1 || surah > SURAH_COUNT) return null
+  if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) return null
+  return { surah, time: Math.round(time * 10) / 10 }
+}
+
+export const FONT_SCALE_MIN = 0.85
+export const FONT_SCALE_MAX = 1.35
+export const FONT_SCALE_STEP = 0.1
+export const DEFAULT_FONT_SCALE = 1
+export const clampFontScale = (v) => (typeof v === 'number' && Number.isFinite(v)
+  ? Math.max(FONT_SCALE_MIN, Math.min(FONT_SCALE_MAX, Math.round(v * 100) / 100))
+  : DEFAULT_FONT_SCALE)
+
+// Storage keys (ctx.storage is plugin-scoped; `local.` prefix as in the built-in Radio).
+// Positions saved before 1.0.1 contain only surah and time, without the reciter.
+export const K = {
+  reciter: 'local.reciter', surah: 'local.surah', volume: 'local.volume', muted: 'local.muted',
+  repeat: 'local.repeat', surahs: 'local.surahs', lang: 'local.lang', surahsEn: 'local.surahsEn',
+  theme: 'local.theme', book: 'local.book', rate: 'local.rate', pos: 'local.pos', fontScale: 'local.fontScale'
 }
 
 // Offline fallback: name:ayahs:k(makki)|d(madani), mushaf order. Copied from GET /v4/surahs on 9 Dec 2026.
@@ -524,7 +528,7 @@ export function themeFromColor(color) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Tiny atom (get / set / listen) + hook and guarded host timing/event helpers.
+// Tiny atom (get / set / listen) + hook and guarded host timing/event/coordination helpers.
 // ---------------------------------------------------------------------------------------------
 export function atom(value) {
   const listeners = new Set()
@@ -550,6 +554,53 @@ function listenFn(ctx) {
   return (t, type, fn) => { t.addEventListener(type, fn); return () => t.removeEventListener(type, fn) }
 }
 const asCancel = (handle) => (typeof handle === 'function' ? handle : () => globalThis.clearTimeout(handle))
+
+// Cross-window playback coordination so two Desktop windows never recite over each other.
+function createPlaybackBus(channelName, onOtherPlay) {
+  const sender = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
+  let bus = null
+  try {
+    if (typeof globalThis.BroadcastChannel === 'function') {
+      bus = new globalThis.BroadcastChannel(channelName)
+      bus.unref?.()
+      bus.onmessage = (event) => {
+        if (event.data?.type === 'play' && event.data.sender !== sender) onOtherPlay()
+      }
+    }
+  } catch { bus = null }
+  return {
+    announce: () => { try { bus?.postMessage({ type: 'play', sender }) } catch { /* ignore */ } },
+    close: () => { try { bus?.close() } catch { /* ignore */ } bus = null }
+  }
+}
+
+// Guarded OS MediaSession integration (hardware media keys + Now Playing metadata).
+function bindMediaSession(handlers) {
+  const ms = globalThis.navigator?.mediaSession
+  const registered = []
+  if (ms && typeof ms.setActionHandler === 'function') {
+    for (const [name, fn] of handlers) {
+      try { ms.setActionHandler(name, fn); registered.push(name) } catch { /* unsupported action */ }
+    }
+  }
+  return {
+    update: (playbackState, meta) => {
+      if (!ms) return
+      try {
+        ms.playbackState = playbackState
+        if (meta && typeof globalThis.MediaMetadata === 'function') {
+          ms.metadata = new globalThis.MediaMetadata(meta)
+        }
+      } catch { /* best effort */ }
+    },
+    dispose: () => {
+      if (!ms || typeof ms.setActionHandler !== 'function') return
+      for (const name of registered.splice(0)) {
+        try { ms.setActionHandler(name, null) } catch { /* ignore */ }
+      }
+    }
+  }
+}
 
 // Privacy: the chosen feeling lives ONLY in these module atoms (memory). It is never written to
 // ctx.storage, a URL or a request, and it is cleared on tab switch and on dispose. The player never sees it.
@@ -1105,15 +1156,15 @@ export function createThemeWatcher(ctx, theme, env = globalThis) {
 }
 
 // ---------------------------------------------------------------------------------------------
-// v0.5a Quran text. QT (114 per-surah chunks) / QT_COUNTS / QT_SHA256 are generated into
-// the QT block at the very end of this file (scripts/embed-tanzil.mjs). Rule: never render text unless
-// verifyText() said 'text'. Nothing here touches QT at import time.
+// Quran text: lazy UTF-8 Base64 decoder, verbatim access, tokenization, and SHA-256 gate.
+// Rule: never render text unless verifyText() said 'text'. Nothing here touches QT at import time.
 // ---------------------------------------------------------------------------------------------
 export const TEXT_MODE = 'text'
 export const MARKER_MODE = 'markers'
+
 // Preserve QT[index] and QT.join() without decoding the Mushaf at plugin startup.
 // Replace each getter with the decoded string after its first successful read.
-function lazySurahs(encoded) {
+export function lazySurahs(encoded) {
   const result = []
   let decoder
   encoded.forEach((value, index) => {
@@ -1123,7 +1174,7 @@ function lazySurahs(encoded) {
         decoder ??= new TextDecoder('utf-8', { fatal: true })
         const bytes = Uint8Array.fromBase64
           ? Uint8Array.fromBase64(value)
-          : Uint8Array.from(atob(value), c => c.charCodeAt(0))
+          : Uint8Array.from(atob(value), (c) => c.charCodeAt(0))
         const text = decoder.decode(bytes)
         Object.defineProperty(result, index, { value: text, configurable: false })
         return text
@@ -1135,7 +1186,6 @@ function lazySurahs(encoded) {
 
 const qtSurahs = new Map()
 // Ayah texts of surah n (1..114), index 0 = ayah 1. Touches only QT[n-1], split once on first use.
-// A fresh array each call; [] for a bad n.
 export function getSurahAyahs(n) {
   const k = Number(n)
   if (!Number.isInteger(k) || k < 1 || k > QT.length) return []
@@ -1144,6 +1194,7 @@ export function getSurahAyahs(n) {
 }
 // The whole text as one string (what QT_SHA256 covers). Built on demand only.
 export const quranText = () => QT.join('\n')
+
 // Tanzil prefixes the basmalah to ayah 1 of every surah except 1 (where it IS ayah 1) and 9 (none).
 // It is sliced from the data (first 4 words), never compared to a constant.
 export const BASMALAH_WORDS = 4
@@ -1154,8 +1205,9 @@ export function splitBasmalah(surah, ayah1) {
   if (words.length <= BASMALAH_WORDS) return { basm: null, rest: text }
   return { basm: words.slice(0, BASMALAH_WORDS).join(' '), rest: words.slice(BASMALAH_WORDS).join(' ') }
 }
-// Tokens for line breaking: split on U+0020 only. A token made only of U+06D6–U+06ED (pause marks, sajdah sign)
-// glues to the previous word; U+06DE (rub el-hizb) glues to the next. tokens.join(' ') === text, always.
+
+// Tokens for line breaking: split on U+0020 only. Pause marks (U+06D6–U+06ED) glue to previous word;
+// U+06DE (rub el-hizb) glues to next. tokens.join(' ') === text, always.
 const MARK_ONLY = /^[\u06D6-\u06ED]+$/
 export function tokenizeAyah(text) {
   const out = []
@@ -1169,11 +1221,11 @@ export function tokenizeAyah(text) {
   if (pending !== null) { if (out.length) out[out.length - 1] += ` ${pending}`; else out.push(pending) }
   return out
 }
+
 const toHex = (buf) => Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, '0')).join('')
 // Runtime gate: SHA-256 of the bundled text must equal the pinned hash. Any mismatch or error -> marker mode.
-// The default call (bundled text) is computed once per app session, on first book open, and yields first
-// (setTimeout 0) so the hash never runs at import or inside the first paint. `text` may be a string or a thunk.
 let qtVerdict = null
+let qtVerdictNow = null
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0))
 export function verifyText({ text = quranText, sha = QT_SHA256, subtle = globalThis.crypto?.subtle } = {}) {
   const run = async () => {
@@ -1190,8 +1242,6 @@ export function verifyText({ text = quranText, sha = QT_SHA256, subtle = globalT
   qtVerdict ??= run().then((v) => { qtVerdictNow = v; return v })
   return qtVerdict
 }
-// The settled verdict of the bundled text, or null while unknown (lets a remount render at once).
-let qtVerdictNow = null
 export const textVerdict = () => qtVerdictNow
 
 // ---------------------------------------------------------------------------------------------
@@ -1495,21 +1545,9 @@ export function createPlayer(ctx) {
   let cancelVolumeSave = null
   const unlisten = []
 
-  // Coordinate playback across desktop windows so two recitations never overlap.
-  const windowId = globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`
-  let bus = null
-  try {
-    if (typeof globalThis.BroadcastChannel === 'function') {
-      bus = new globalThis.BroadcastChannel(PLAYBACK_CHANNEL)
-      bus.unref?.()
-      bus.onmessage = (event) => {
-        if (event.data?.type === 'play' && event.data.sender !== windowId && ACTIVE.has(s.status.get())) {
-          pauseForOtherWindow()
-        }
-      }
-    }
-  } catch { bus = null }
-  const announcePlay = () => { try { bus?.postMessage({ type: 'play', sender: windowId }) } catch { /* ignore */ } }
+  const bus = createPlaybackBus(PLAYBACK_CHANNEL, () => {
+    if (ACTIVE.has(s.status.get())) pauseForOtherWindow()
+  })
 
   const surah = () => s.surahs.get()[s.surahNo.get() - 1] ?? parseFallback()[s.surahNo.get() - 1]
   const surahName = (n, lang = s.lang.get()) => (lang === 'en'
@@ -1526,13 +1564,27 @@ export function createPlayer(ctx) {
   })
   const { setSleep } = sleepTimer
 
+  const mediaSession = bindMediaSession([
+    ['play', () => { if (!ACTIVE.has(s.status.get())) toggle() }],
+    ['pause', () => { if (ACTIVE.has(s.status.get())) toggle() }],
+    ['previoustrack', prev],
+    ['nexttrack', next]
+  ])
+  const updateMediaSession = () => {
+    const st = s.status.get()
+    const lang = s.lang.get()
+    mediaSession.update(
+      st === 'playing' || st === 'buffering' ? 'playing' : st === 'paused' ? 'paused' : 'none',
+      { title: surahName(s.surahNo.get(), lang), artist: reciterName(reciterOf(s.reciterId.get()), lang, true), album: 'Quran' }
+    )
+  }
+
   const clearTimers = () => {
     practiceLoop.cancelCue()
     rangeQueue.cancelRangeStop()
     for (const c of [cancelWatchdog, cancelRetry, cancelBuffer]) c?.()
     cancelWatchdog = cancelRetry = cancelBuffer = null
   }
-
   const applyVolume = () => {
     if (!audio) return
     audio.volume = s.volume.get() / 100
@@ -1551,32 +1603,12 @@ export function createPlayer(ctx) {
     const reciter = audio?.src ? audioReciter : s.reciterId.get()
     write(K.pos, { reciter, surah: s.surahNo.get(), time: Math.round(t * 10) / 10 })
   }
-  const clearPos = () => {
-    lastPosSave = -1
-    write(K.pos, null)
-  }
+  const clearPos = () => { lastPosSave = -1; write(K.pos, null) }
   const releaseAudio = () => {
     if (!audio) return
     audio.pause()
     audio.removeAttribute('src')
     audio.load()
-  }
-
-  function updateMediaSession() {
-    const ms = globalThis.navigator?.mediaSession
-    if (!ms) return
-    try {
-      const st = s.status.get()
-      ms.playbackState = st === 'playing' || st === 'buffering' ? 'playing' : st === 'paused' ? 'paused' : 'none'
-      if (typeof globalThis.MediaMetadata === 'function') {
-        const lang = s.lang.get()
-        ms.metadata = new globalThis.MediaMetadata({
-          title: surahName(s.surahNo.get(), lang),
-          artist: reciterName(reciterOf(s.reciterId.get()), lang, true),
-          album: 'Quran'
-        })
-      }
-    } catch { /* best effort */ }
   }
 
   const rangeQueue = createRangeQueue({
@@ -1661,7 +1693,6 @@ export function createPlayer(ctx) {
     const st = s.status.get()
     if (st === 'error' || st === 'idle' || st === 'ended') return
     // Invalidate the rejected play promise and fetch before aborting this attempt.
-    // Otherwise an abort after the watchdog can consume the retry by itself.
     const nextAttempt = ++token
     clearTimers()
     abort?.abort(); abort = null
@@ -1708,10 +1739,11 @@ export function createPlayer(ctx) {
   // All play attempts, including a replay after Chromium's natural pause,
   // must wait for "playing" and coordinate with the other desktop windows.
   async function playAudio() {
+    if (!audio) return
     const my = token
     s.status.set('loading')
     if (!cancelWatchdog) armWatchdog(my)
-    announcePlay()
+    bus.announce()
     try {
       await audio.play()
     } catch (err) {
@@ -1729,6 +1761,14 @@ export function createPlayer(ctx) {
     attempt = 0
     s.status.set(status)
     updateMediaSession()
+  }
+
+  function pauseWhileLoading() {
+    const at = s.elapsed.get()
+    const practice = s.practice.get()
+    halt('paused')
+    s.elapsed.set(at)
+    s.practice.set(practice)
   }
 
   // keepPick: stay in the feeling list (retry/resume of the same pick); any other start leaves it.
@@ -1786,19 +1826,8 @@ export function createPlayer(ctx) {
 
   function pauseForOtherWindow() {
     const st = s.status.get()
-    if (st === 'playing' || st === 'buffering') {
-      clearTimers()
-      s.status.set('paused')
-      audio?.pause()
-      return
-    }
-    if (st === 'loading') {
-      const at = s.elapsed.get()
-      const practice = s.practice.get()
-      halt('paused')
-      s.elapsed.set(at)
-      s.practice.set(practice)
-    }
+    if (st === 'playing' || st === 'buffering') { clearTimers(); s.status.set('paused'); audio?.pause(); return }
+    if (st === 'loading') pauseWhileLoading()
   }
 
   function toggle() {
@@ -1808,14 +1837,7 @@ export function createPlayer(ctx) {
     if ((st === 'idle' || st === 'ended') && s.range.get()) return void rangeQueue.playPick(s.range.get())
     if (st === 'idle' || st === 'ended') return start(s.surahNo.get(), st === 'ended' ? 0 : s.elapsed.get())
     if (st === 'playing' || st === 'buffering') { clearTimers(); s.status.set('paused'); audio?.pause(); return }
-    if (st === 'loading') {
-      const at = s.elapsed.get()
-      const practice = s.practice.get()
-      halt('paused')
-      s.elapsed.set(at)
-      s.practice.set(practice)
-      return
-    }
+    if (st === 'loading') { pauseWhileLoading(); return }
     if (st === 'paused') {
       if ((!audio || !audio.src) && s.range.get()) return void rangeQueue.resumePick(s.elapsed.get())
       if (!audio || !audio.src) {
@@ -1910,9 +1932,7 @@ export function createPlayer(ctx) {
     applyRate()
     return r
   }
-  function stepRateBy(dir) {
-    return setRate(stepRate(s.rate.get(), dir))
-  }
+  function stepRateBy(dir) { return setRate(stepRate(s.rate.get(), dir)) }
   function setFontScale(v) {
     const f = clampFontScale(v)
     s.fontScale.set(f)
@@ -1948,22 +1968,6 @@ export function createPlayer(ctx) {
     return true
   }
 
-  const ms = globalThis.navigator?.mediaSession
-  if (ms && typeof ms.setActionHandler === 'function') {
-    const actions = [
-      ['play', () => { if (!ACTIVE.has(s.status.get())) toggle() }],
-      ['pause', () => { if (ACTIVE.has(s.status.get())) toggle() }],
-      ['previoustrack', prev],
-      ['nexttrack', next]
-    ]
-    for (const [name, fn] of actions) {
-      try { ms.setActionHandler(name, fn) } catch { /* unsupported action */ }
-    }
-    unlisten.push(() => {
-      for (const [name] of actions) { try { ms.setActionHandler(name, null) } catch { /* ignore */ } }
-    })
-  }
-
   if (typeof globalThis.addEventListener === 'function') {
     const onLeave = () => { if (s.status.get() === 'playing' || s.status.get() === 'paused' || s.status.get() === 'buffering') savePos(true) }
     unlisten.push(listen(globalThis, 'pagehide', onLeave))
@@ -1974,11 +1978,12 @@ export function createPlayer(ctx) {
     metadata.dispose()
     if (s.status.get() === 'playing' || s.status.get() === 'paused' || s.status.get() === 'buffering') savePos(true)
     halt('idle')
+    s.miniOrigin.set(null)
     rangeQueue.clearPick()
     sleepTimer.dispose()
     cancelVolumeSave?.()
-    try { bus?.close() } catch { /* ignore */ }
-    bus = null
+    bus.close()
+    mediaSession.dispose()
     for (const off of unlisten.splice(0)) typeof off === 'function' && off()
     audio = null
   }
@@ -2106,7 +2111,7 @@ function Pop({ player, open, keepFocus = false, onOpenChange, trigger, children,
         // toggle from the composer. Leave an existing outside selection alone.
         onCloseAutoFocus: className === 'q-mini' ? (e) => {
           const active = document.activeElement
-          if (active && active !== document.body && !e.target.contains(active)) e.preventDefault()
+          if (active && active !== document.body && !e.target?.contains?.(active)) e.preventDefault()
         } : undefined,
         className: `q-pop ${className}`, 'data-q-theme': theme, style: popStyle
       },
@@ -2978,24 +2983,38 @@ function orbitPath() {
   return list
 }
 const orbitTrack = orbitPath()
-function orbitCoord(v){
- const point=orbitTrack.find(o=>o.l>=v)||orbitTrack.at(-1)
- return {x:293+point.x*Math.cos(-.22)-point.y*Math.sin(-.22),y:135+point.x*Math.sin(-.22)+point.y*Math.cos(-.22)}
+
+function orbitCoord(v) {
+  const point = orbitTrack.find((o) => o.l >= v) || orbitTrack.at(-1)
+  return {
+    x: 293 + point.x * Math.cos(-0.22) - point.y * Math.sin(-0.22),
+    y: 135 + point.x * Math.sin(-0.22) + point.y * Math.cos(-0.22)
+  }
 }
-const fastCoords=Array.from({length:1001},(_,i)=>orbitCoord(i/1000))
-function practiceOverlay(ctx,points){
- const [a,b]=points
- const light=ctx.createLinearGradient(-192,0,192,0)
- light.addColorStop(0,'#ffb34a');light.addColorStop(.42,'#ffe7b5');light.addColorStop(1,'#ffeecc')
- ctx.save();ctx.globalCompositeOperation='source-over'
- ctx.lineCap='round';ctx.beginPath()
- let started=false
- for(const o of orbitTrack){
-   if(o.l<a||o.l>b)continue
-   if(!started){ctx.moveTo(o.x,o.y);started=true}else ctx.lineTo(o.x,o.y)
- }
- for(const [w,alp] of [[11,.11],[5,.32],[2,.95]]){ctx.strokeStyle=light;ctx.lineWidth=w;ctx.globalAlpha=alp;ctx.stroke()}
- ctx.restore()
+const fastCoords = Array.from({ length: 1001 }, (_, i) => orbitCoord(i / 1000))
+
+function practiceOverlay(ctx, points) {
+  const [a, b] = points
+  const light = ctx.createLinearGradient(-192, 0, 192, 0)
+  light.addColorStop(0, '#ffb34a')
+  light.addColorStop(0.42, '#ffe7b5')
+  light.addColorStop(1, '#ffeecc')
+  ctx.save()
+  ctx.globalCompositeOperation = 'source-over'
+  ctx.lineCap = 'round'
+  ctx.beginPath()
+  let started = false
+  for (const o of orbitTrack) {
+    if (o.l < a || o.l > b) continue
+    if (!started) { ctx.moveTo(o.x, o.y); started = true } else ctx.lineTo(o.x, o.y)
+  }
+  for (const [w, alp] of [[11, 0.11], [5, 0.32], [2, 0.95]]) {
+    ctx.strokeStyle = light
+    ctx.lineWidth = w
+    ctx.globalAlpha = alp
+    ctx.stroke()
+  }
+  ctx.restore()
 }
 function paintProgress(ctx,p,t,animate,angle,holding,points){
  ctx.setTransform(2,0,0,2,0,-94)
@@ -3321,19 +3340,6 @@ function OrbitSky({ player, pending, setPending, points, pinProps, zen = false, 
       : status === 'playing' ? h('span', { className: 'o-help', dir: en ? 'ltr' : 'rtl' }, t.playingPrefix + player.surahName(n, lang)) : null)
 }
 
-function OrbitVolume({ player, mini = false, zen = false }) {
-  const volume = useAtom(player.s.volume)
-  const muted = useAtom(player.s.muted)
-  const { t } = useLang(player)
-  const value = muted ? 0 : volume
-  return h('div', { className: 'o-audio', dir: 'ltr' },
-    h(IconButton, { label: muted || volume === 0 ? t.unmute : t.mute, name: muted || !volume ? 'mute' : 'volume', pressed: muted || volume === 0, onClick: player.toggleMute }),
-    h('div', { className: 'o-horizon', style: soundShade(value), 'data-shade': value > 63 ? 'sunrise' : 'silver' },
-      h('div', { className: 'o-strip' }, h('i', { className: 's-rays' }), h('i', { className: 'o-arc' }), h('i', { className: 'o-sun' })),
-      zen ? null : h(PearlSurface, { player, kind: 'gain', mini }),
-      h('input', { type: 'range', min: 0, max: 100, step: 1, value, 'aria-label': t.volume, 'aria-valuetext': value + '%', onChange: (e) => player.setVolume(+e.target.value) }),
-      h('output', { 'aria-hidden': true }, value + '%')))
-}
 // Keyboard seek shared by the deck range and the mini player: ←/→ 5 s (Shift 30 s), Home/End. Always LTR.
 function seekKeys(player, elapsed, duration) {
   return (e) => {
@@ -3355,12 +3361,12 @@ function SeekRow({ player, compact = false }) {
   const total = known ? fmtTime(duration) : '--:--'
   return h('div', { className: `q-seek ${compact ? 'q-compact' : ''}`, dir: 'ltr' },
     h('span', { className: 'q-time q-num' }, fmtTime(elapsed)),
-    h('div', { className:'p-line' }, h(PearlSurface,{player,kind:'wave',mini:true}),
-    h('input', {
-      type: 'range', min: 0, max: known ? duration : 0, step: 'any', value: Math.min(elapsed, duration || 0),
-      disabled: !known, 'aria-label': t.seek, 'aria-valuetext': `${fmtTime(elapsed)} ${t.of} ${total}`,
-      onKeyDown: seekKeys(player, elapsed, duration), onChange: (e) => player.seek(Number(e.target.value))
-    })),
+    h('div', { className: 'p-line' }, h(PearlSurface, { player, kind: 'wave', mini: true }),
+      h('input', {
+        type: 'range', min: 0, max: known ? duration : 0, step: 'any', value: Math.min(elapsed, duration || 0),
+        disabled: !known, 'aria-label': t.seek, 'aria-valuetext': `${fmtTime(elapsed)} ${t.of} ${total}`,
+        onKeyDown: seekKeys(player, elapsed, duration), onChange: (e) => player.seek(Number(e.target.value))
+      })),
     h('span', { className: 'q-time q-num' }, total))
 }
 
@@ -3375,37 +3381,55 @@ function PlayButton({ player, compact = false }) {
   }, status === 'loading' ? spinner() : icon(playing ? 'pause' : 'play', compact ? 16 : 26))
 }
 
+function OrbitVolume({ player, mini = false, zen = false }) {
+  const volume = useAtom(player.s.volume)
+  const muted = useAtom(player.s.muted)
+  const { t } = useLang(player)
+  const value = muted ? 0 : volume
+  return h('div', { className: 'o-audio', dir: 'ltr' },
+    h(IconButton, { label: muted || volume === 0 ? t.unmute : t.mute, name: muted || !volume ? 'mute' : 'volume', pressed: muted || volume === 0, onClick: player.toggleMute }),
+    h('div', { className: 'o-horizon', style: soundShade(value), 'data-shade': value > 63 ? 'sunrise' : 'silver' },
+      h('div', { className: 'o-strip' }, h('i', { className: 's-rays' }), h('i', { className: 'o-arc' }), h('i', { className: 'o-sun' })),
+      zen ? null : h(PearlSurface, { player, kind: 'gain', mini }),
+      h('input', { type: 'range', min: 0, max: 100, step: 1, value, 'aria-label': t.volume, 'aria-valuetext': value + '%', onChange: (e) => player.setVolume(+e.target.value) }),
+      h('output', { 'aria-hidden': true }, value + '%')))
+}
+
 // The mini volume panel lives inside the same popover, including its mute control.
-function MiniVolume({player}) {
-  const muted=useAtom(player.s.muted), volume=useAtom(player.s.volume)
-  const {t}=useLang(player)
-  const [shown,setShown]=useState(false)
-  const box=useRef(null)
-  useEffect(()=>{
-    if(!shown)return
-    const close=e=>{if(!box.current?.contains(e.target))setShown(false)}
-    const key=e=>{
-      if(e.key==='Escape'){
-        e.preventDefault();e.stopPropagation();setShown(false)
-        box.current?.querySelector('button')?.focus({preventScroll:true})
+function MiniVolume({ player }) {
+  const muted = useAtom(player.s.muted)
+  const volume = useAtom(player.s.volume)
+  const { t } = useLang(player)
+  const [shown, setShown] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    if (!shown) return undefined
+    const close = (e) => { if (!box.current?.contains(e.target)) setShown(false) }
+    const key = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setShown(false)
+        box.current?.querySelector('button')?.focus({ preventScroll: true })
       }
     }
-    const root=box.current?.closest('.q-mini')
-    root?.addEventListener('pointerdown',close,true)
-    root?.addEventListener('focusin',close,true)
-    window.addEventListener('keydown',key,true)
-    return ()=>{
-      root?.removeEventListener('pointerdown',close,true)
-      root?.removeEventListener('focusin',close,true)
-      window.removeEventListener('keydown',key,true)
+    const root = box.current?.closest('.q-mini')
+    root?.addEventListener('pointerdown', close, true)
+    root?.addEventListener('focusin', close, true)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      root?.removeEventListener('pointerdown', close, true)
+      root?.removeEventListener('focusin', close, true)
+      window.removeEventListener('keydown', key, true)
     }
-  },[shown])
-  return h('div',{ref:box,className:'p-volume'},
-    h('button',{type:'button',className:'q-ibtn p-speaker','aria-label':t.volume,title:t.volume,
-       'aria-expanded':shown,onClick:()=>setShown(v=>!v)},
-       icon(muted||!volume?'mute':'volume',20)),
-    shown?h('div',{className:'p-panel'},h(OrbitVolume,{player,mini:true}),
-      h('span',{className:'p-value'},(muted?0:volume)+'%')):null)
+  }, [shown])
+  return h('div', { ref: box, className: 'p-volume' },
+    h('button', {
+      type: 'button', className: 'q-ibtn p-speaker', 'aria-label': t.volume, title: t.volume,
+      'aria-expanded': shown, onClick: () => setShown((v) => !v)
+    }, icon(muted || !volume ? 'mute' : 'volume', 20)),
+    shown ? h('div', { className: 'p-panel' }, h(OrbitVolume, { player, mini: true }),
+      h('span', { className: 'p-value' }, (muted ? 0 : volume) + '%')) : null)
 }
 
 // Transport has a fixed LTR direction for both languages.
@@ -3414,11 +3438,11 @@ function TransportRow({ player, compact = false }) {
   const elapsed = useAtom(player.s.elapsed)
   const { t } = useLang(player)
   return h('div', { className: 'q-transport', dir: 'ltr' },
-    compact ? h(RepeatButton, {player}) : null,
+    compact ? h(RepeatButton, { player }) : null,
     h(IconButton, { label: t.prev, name: 'prev', className: 'q-pod-btn', onClick: player.prev, disabled: n === 1 && elapsed <= PREV_RESTART_S }),
     h(PlayButton, { player, compact }),
     h(IconButton, { label: t.next, name: 'next', className: 'q-pod-btn', onClick: player.next, disabled: n === SURAH_COUNT }),
-    compact ? h(MiniVolume,{player}) : null)
+    compact ? h(MiniVolume, { player }) : null)
 }
 
 function StatusLine({ player }) {
@@ -4501,7 +4525,7 @@ export function QuranPage({ player }) {
 // ---------------------------------------------------------------------------------------------
 export const STYLE_ID = 'quran-plugin-style'
 const CSS = `
-.q-root,.q-pop{--q-bg:#E9ECF6;--q-bg-grad:radial-gradient(120% 80% at 100% 0%,#F3F1FC 0%,transparent 60%);--q-surface:#F4F6FC;--q-text:#1F2338;--q-muted:#555C78;--q-faint:#5F6683;--q-accent:#5148B8;--q-accent-grad:linear-gradient(145deg,#6D5FD6,#5148B8);--q-on-accent:#FFFFFF;--q-border:rgba(31,35,56,.08);--q-edge:#7A81A2;--q-raise:-6px -6px 14px rgba(255,255,255,.9),6px 6px 16px rgba(120,130,170,.28);--q-raise-sm:-3px -3px 7px rgba(255,255,255,.9),3px 3px 8px rgba(120,130,170,.30);--q-inset:inset 2px 2px 5px rgba(120,130,170,.35),inset -2px -2px 5px rgba(255,255,255,.9);--q-shadow-pop:0 12px 28px rgba(40,50,95,.16);--q-glow:0 10px 22px rgba(81,72,184,.35);--q-r-card:24px;--q-r-ctl:14px;--q-r-pill:999px;--q-font-ui:system-ui,-apple-system,"SF Arabic","Geeza Pro",sans-serif;--q-font-title:"Geeza Pro","Al Bayan",system-ui,sans-serif;--q-play:64px;--q-play-narrow:56px;--q-play-mini:44px;--q-title-size:24px;--q-title-size-wide:32px;font-family:var(--q-font-ui);color:var(--q-text);line-height:1.6}
+.q-root,.q-pop{--q-bg:#E9ECF6;--q-bg-grad:radial-gradient(120% 80% at 100% 0%,#F3F1FC 0%,transparent 60%);--q-surface:#F4F6FC;--q-text:#1F2338;--q-muted:#555C78;--q-faint:#5F6683;--q-accent:#5148B8;--q-accent-grad:linear-gradient(145deg,#6D5FD6,#5148B8);--q-on-accent:#FFFFFF;--q-border:rgba(31,35,56,.08);--q-edge:#7A81A2;--q-raise:-6px -6px 14px rgba(255,255,255,.9),6px 6px 16px rgba(120,130,170,.28);--q-raise-sm:-3px -3px 7px rgba(255,255,255,.9),3px 3px 8px rgba(120,130,170,.30);--q-inset:inset 2px 2px 5px rgba(120,130,170,.35),inset -2px -2px 5px rgba(255,255,255,.9);--q-shadow-pop:0 12px 28px rgba(40,50,95,.16);--q-glow:0 10px 22px rgba(81,72,184,.35);--q-r-card:24px;--q-r-ctl:14px;--q-r-pill:999px;--q-font-ui:system-ui,-apple-system,"SF Arabic","Geeza Pro",sans-serif;--q-font-title:"Geeza Pro","Al Bayan",system-ui,sans-serif;--q-play:64px;--q-play-mini:44px;--q-title-size:24px;--q-title-size-wide:32px;font-family:var(--q-font-ui);color:var(--q-text);line-height:1.6}
 .q-root[data-q-theme=dark],.q-pop[data-q-theme=dark]{
   --q-bg:#18191b;
   --q-bg-grad:radial-gradient(ellipse 75% 70% at 50% 0%,#ffffff08,transparent 90%),linear-gradient(180deg,#1b1c1e,#151618);
@@ -4784,20 +4808,15 @@ const CSS = `
 @media (prefers-contrast:more),(forced-colors:active){.q-root,.q-pop{--q-raise:none;--q-raise-sm:none;--q-inset:none;--q-glow:none;--q-glow-ring:none;--q-border:var(--q-edge)}}
 @media (prefers-reduced-motion:no-preference){.q-root button,.q-row,.q-pop [role]{transition:background-color 120ms,color 120ms,box-shadow 120ms}.q-reciter .q-icon{transition:transform 120ms}}
 `
-
-// Reserve the transport and full volume row, including while a practice summary
-// is visible. Only the sky may shrink. Its 586 x 254 canvas keeps its ratio.
-// The single-column layout scrolls below the player. In two columns the parent
-// already excludes the header, so its full height is the available space.
 const ORBIT_CSS = `
 
-html .q-root.orbit01:not(.q-chip-root){--o-dim:#aab1bf;--o-paper:#0a0b0f;--o-fog:#f4f6fd;--o-line:#e1e9ff23;--o-ease:cubic-bezier(.23,1,.32,1);color:var(--o-fog)}
+html .q-root.orbit01:not(.q-chip-root){--o-dim:#aab1bf;--o-fog:#f4f6fd;--o-line:#e1e9ff23;--o-ease:cubic-bezier(.23,1,.32,1);color:var(--o-fog)}
 html .q-root.orbit01[data-q-theme=dark]:not(.q-chip-root){
- --o-dim:#b9bdc3;--o-paper:var(--q-bg);--o-fog:#f4f5f6;--o-line:#ffffff1a;
+ --o-dim:#b9bdc3;--o-fog:#f4f5f6;--o-line:#ffffff1a;
  --q-hover:#ffffff0d;--q-active:#383a3f
 }
 html[data-argent-live] .q-root.orbit01[data-q-theme=dark]:not(.q-chip-root){background:var(--q-bg-grad),var(--q-bg)!important}
-html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),html[data-argent-live] .orbit01[data-q-theme=light] .q-pop,html[data-argent-live][data-argent-page=quran] .q-pop[data-q-theme=light]:not(.q-mini){--o-dim:#525a67;--o-paper:#eff1f6;--o-fog:#13151e;--o-line:#0e102431;--q-bg:#edeff5;--q-surface:#fff;--q-text:#181c24;--q-muted:#434b55;--q-faint:#505761;--q-border:#0e10241c;--q-accent:#171b28;--q-hover:#3036570b;--q-active:#dee2ec;--q-on-accent:#fff;--q-edge:#15193144;color:#101420;background:#eff1f6!important}
+html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),html[data-argent-live] .orbit01[data-q-theme=light] .q-pop,html[data-argent-live][data-argent-page=quran] .q-pop[data-q-theme=light]:not(.q-mini){--o-dim:#525a67;--o-fog:#13151e;--o-line:#0e102431;--q-bg:#edeff5;--q-surface:#fff;--q-text:#181c24;--q-muted:#434b55;--q-faint:#505761;--q-border:#0e10241c;--q-accent:#171b28;--q-hover:#3036570b;--q-active:#dee2ec;--q-on-accent:#fff;--q-edge:#15193144;color:#101420;background:#eff1f6!important}
 .orbit01 .q-layout{gap:14px;padding:20px 30px 14px;max-width:1220px}
 .orbit01 .q-head{padding-top:0}
 .orbit01 .q-h1{display:inline-flex;gap:9px;align-items:center;font-size:23px}
@@ -5041,9 +5060,8 @@ html[data-argent-live] .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),htm
 .s-room button:focus-visible,.s-panel button:focus-visible,.s-panel input:focus-visible,.s-toolbar button:focus-visible,.s-pin:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .s-room .o-sky .s-radiance{opacity:calc(var(--warm)*var(--warm)*.78)}
 @media(prefers-reduced-motion:reduce){.s-eclipse,.s-pin,.s-radiance,.s-turn,.s-panel{animation:none!important;transition:none!important}}
-`
 
-const ORBIT_FIT_CSS = `
+/* Reserve transport and volume rows in compact heights; only the sky may shrink. */
 html .q-root.orbit01:not(.q-chip-root){container-type:size;container-name:orbit-page}
 .orbit01 .o-body:has(>.o-foot){min-height:0;max-height:calc(100cqh - var(--o-head-space,68px))}
 @container orbit-page (min-width:860px){
@@ -5072,7 +5090,6 @@ html .q-root.orbit01:not(.q-chip-root){container-type:size;container-name:orbit-
  .orbit01 .s-playing{margin-top:0}
 }
 `
-
 const PEARL_CSS = `
 /* Pearl | the portalled mini resolves its own palette, including outside /quran. */
 html .q-pop.q-mini,html .q-root.orbit01[data-q-theme=light]{
@@ -5143,7 +5160,7 @@ html body .q-pop.q-mini[data-q-theme]{
 }
 /* Full daylight. Sakina and the user's night deck retain the Orbit 02 artwork. */
 html body .q-root.orbit01[data-q-theme=light]:not(.q-chip-root),html[data-argent-live] body .q-root.orbit01[data-q-theme=light]:not(.q-chip-root){
- --o-dim:#59595d;--o-paper:#f1f1f2;--o-fog:#1c1c1f;--o-line:#44444825;
+ --o-dim:#59595d;--o-fog:#1c1c1f;--o-line:#44444825;
  --q-bg:#f1f1f2;--q-surface:#fcfcfc;--q-text:#1c1c1f;--q-muted:#505053;--q-faint:#59595d;
  --q-accent:#303033;--q-hover:#44444813;--q-active:#e4e4e6;--q-on-accent:#fff;--q-edge:#44444849;
  color:#1c1c1f;background:linear-gradient(116deg,#fcfcfc,#f1f1f2 75%)!important
@@ -5220,7 +5237,7 @@ export function injectStyle() {
   document.getElementById?.(STYLE_ID)?.remove?.()
   const el = document.createElement('style')
   el.id = STYLE_ID
-  el.textContent = CSS + ORBIT_CSS + ORBIT_FIT_CSS + PEARL_CSS
+  el.textContent = CSS + ORBIT_CSS + PEARL_CSS
   document.head.append(el)
   return () => el.remove()
 }

@@ -3,10 +3,9 @@ import { PREV_RESTART_S, SURAH_COUNT } from '../core/config.js'
 import { fmtTime, statusText } from '../core/playback.js'
 import { sleepCountdown } from '../core/ranges.js'
 import { useAtom } from '../core/state.js'
-import { h, useLang, icon, spinner, IconButton } from './shared.js'
+import { h, useLang, icon, spinner, IconButton, soundShade } from './shared.js'
 import { RepeatButton } from './Menus.js'
 import { PearlSurface } from './PearlSurface.js'
-import { OrbitVolume } from './Volume.js'
 
 // Keyboard seek shared by the deck range and the mini player: ←/→ 5 s (Shift 30 s), Home/End. Always LTR.
 function seekKeys(player, elapsed, duration) {
@@ -29,12 +28,12 @@ function SeekRow({ player, compact = false }) {
   const total = known ? fmtTime(duration) : '--:--'
   return h('div', { className: `q-seek ${compact ? 'q-compact' : ''}`, dir: 'ltr' },
     h('span', { className: 'q-time q-num' }, fmtTime(elapsed)),
-    h('div', { className:'p-line' }, h(PearlSurface,{player,kind:'wave',mini:true}),
-    h('input', {
-      type: 'range', min: 0, max: known ? duration : 0, step: 'any', value: Math.min(elapsed, duration || 0),
-      disabled: !known, 'aria-label': t.seek, 'aria-valuetext': `${fmtTime(elapsed)} ${t.of} ${total}`,
-      onKeyDown: seekKeys(player, elapsed, duration), onChange: (e) => player.seek(Number(e.target.value))
-    })),
+    h('div', { className: 'p-line' }, h(PearlSurface, { player, kind: 'wave', mini: true }),
+      h('input', {
+        type: 'range', min: 0, max: known ? duration : 0, step: 'any', value: Math.min(elapsed, duration || 0),
+        disabled: !known, 'aria-label': t.seek, 'aria-valuetext': `${fmtTime(elapsed)} ${t.of} ${total}`,
+        onKeyDown: seekKeys(player, elapsed, duration), onChange: (e) => player.seek(Number(e.target.value))
+      })),
     h('span', { className: 'q-time q-num' }, total))
 }
 
@@ -49,37 +48,55 @@ function PlayButton({ player, compact = false }) {
   }, status === 'loading' ? spinner() : icon(playing ? 'pause' : 'play', compact ? 16 : 26))
 }
 
+function OrbitVolume({ player, mini = false, zen = false }) {
+  const volume = useAtom(player.s.volume)
+  const muted = useAtom(player.s.muted)
+  const { t } = useLang(player)
+  const value = muted ? 0 : volume
+  return h('div', { className: 'o-audio', dir: 'ltr' },
+    h(IconButton, { label: muted || volume === 0 ? t.unmute : t.mute, name: muted || !volume ? 'mute' : 'volume', pressed: muted || volume === 0, onClick: player.toggleMute }),
+    h('div', { className: 'o-horizon', style: soundShade(value), 'data-shade': value > 63 ? 'sunrise' : 'silver' },
+      h('div', { className: 'o-strip' }, h('i', { className: 's-rays' }), h('i', { className: 'o-arc' }), h('i', { className: 'o-sun' })),
+      zen ? null : h(PearlSurface, { player, kind: 'gain', mini }),
+      h('input', { type: 'range', min: 0, max: 100, step: 1, value, 'aria-label': t.volume, 'aria-valuetext': value + '%', onChange: (e) => player.setVolume(+e.target.value) }),
+      h('output', { 'aria-hidden': true }, value + '%')))
+}
+
 // The mini volume panel lives inside the same popover, including its mute control.
-function MiniVolume({player}) {
-  const muted=useAtom(player.s.muted), volume=useAtom(player.s.volume)
-  const {t}=useLang(player)
-  const [shown,setShown]=useState(false)
-  const box=useRef(null)
-  useEffect(()=>{
-    if(!shown)return
-    const close=e=>{if(!box.current?.contains(e.target))setShown(false)}
-    const key=e=>{
-      if(e.key==='Escape'){
-        e.preventDefault();e.stopPropagation();setShown(false)
-        box.current?.querySelector('button')?.focus({preventScroll:true})
+function MiniVolume({ player }) {
+  const muted = useAtom(player.s.muted)
+  const volume = useAtom(player.s.volume)
+  const { t } = useLang(player)
+  const [shown, setShown] = useState(false)
+  const box = useRef(null)
+  useEffect(() => {
+    if (!shown) return undefined
+    const close = (e) => { if (!box.current?.contains(e.target)) setShown(false) }
+    const key = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+        setShown(false)
+        box.current?.querySelector('button')?.focus({ preventScroll: true })
       }
     }
-    const root=box.current?.closest('.q-mini')
-    root?.addEventListener('pointerdown',close,true)
-    root?.addEventListener('focusin',close,true)
-    window.addEventListener('keydown',key,true)
-    return ()=>{
-      root?.removeEventListener('pointerdown',close,true)
-      root?.removeEventListener('focusin',close,true)
-      window.removeEventListener('keydown',key,true)
+    const root = box.current?.closest('.q-mini')
+    root?.addEventListener('pointerdown', close, true)
+    root?.addEventListener('focusin', close, true)
+    window.addEventListener('keydown', key, true)
+    return () => {
+      root?.removeEventListener('pointerdown', close, true)
+      root?.removeEventListener('focusin', close, true)
+      window.removeEventListener('keydown', key, true)
     }
-  },[shown])
-  return h('div',{ref:box,className:'p-volume'},
-    h('button',{type:'button',className:'q-ibtn p-speaker','aria-label':t.volume,title:t.volume,
-       'aria-expanded':shown,onClick:()=>setShown(v=>!v)},
-       icon(muted||!volume?'mute':'volume',20)),
-    shown?h('div',{className:'p-panel'},h(OrbitVolume,{player,mini:true}),
-      h('span',{className:'p-value'},(muted?0:volume)+'%')):null)
+  }, [shown])
+  return h('div', { ref: box, className: 'p-volume' },
+    h('button', {
+      type: 'button', className: 'q-ibtn p-speaker', 'aria-label': t.volume, title: t.volume,
+      'aria-expanded': shown, onClick: () => setShown((v) => !v)
+    }, icon(muted || !volume ? 'mute' : 'volume', 20)),
+    shown ? h('div', { className: 'p-panel' }, h(OrbitVolume, { player, mini: true }),
+      h('span', { className: 'p-value' }, (muted ? 0 : volume) + '%')) : null)
 }
 
 // Transport has a fixed LTR direction for both languages.
@@ -88,11 +105,11 @@ function TransportRow({ player, compact = false }) {
   const elapsed = useAtom(player.s.elapsed)
   const { t } = useLang(player)
   return h('div', { className: 'q-transport', dir: 'ltr' },
-    compact ? h(RepeatButton, {player}) : null,
+    compact ? h(RepeatButton, { player }) : null,
     h(IconButton, { label: t.prev, name: 'prev', className: 'q-pod-btn', onClick: player.prev, disabled: n === 1 && elapsed <= PREV_RESTART_S }),
     h(PlayButton, { player, compact }),
     h(IconButton, { label: t.next, name: 'next', className: 'q-pod-btn', onClick: player.next, disabled: n === SURAH_COUNT }),
-    compact ? h(MiniVolume,{player}) : null)
+    compact ? h(MiniVolume, { player }) : null)
 }
 
 function StatusLine({ player }) {
@@ -117,4 +134,4 @@ function StatusLine({ player }) {
     sleepPart)
 }
 
-export { seekKeys, SeekRow, PlayButton, TransportRow, StatusLine }
+export { seekKeys, SeekRow, PlayButton, OrbitVolume, TransportRow, StatusLine }

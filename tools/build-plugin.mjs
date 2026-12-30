@@ -11,7 +11,7 @@ const root = new URL('../src/', import.meta.url)
 export const output = fileURLToPath(new URL('../desktop/plugin.js', import.meta.url))
 const sections = [
   ['host'],
-  ['core/config', 'core/storage', 'core/preferences'],
+  ['core/config', 'core/storage'],
   ['data/locales', 'quran:feelings'],
   ['core/catalogue'],
   ['core/playback'],
@@ -22,7 +22,6 @@ const sections = [
   ['core/ranges'],
   ['core/practice'],
   ['core/theme'],
-  ['mushaf/encoding'],
   ['mushaf/text'],
   ['mushaf/layout'],
   ['mushaf/navigation'],
@@ -32,9 +31,9 @@ const sections = [
   ['components/Menus'],
   ['graphics/moon', 'graphics/pearl'],
   ['components/PearlSurface'],
-  ['graphics/orbit', 'graphics/markers', 'graphics/progress'],
+  ['graphics/orbit', 'graphics/progress'],
   ['components/SkyPins', 'components/OrbitSky'],
-  ['components/Volume', 'components/Transport'],
+  ['components/Transport'],
   ['components/Waveform', 'components/StatusChip', 'components/SurahList'],
   ['components/Practice', 'components/Sakina', 'components/Player'],
   ['components/Feelings'],
