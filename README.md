@@ -12,7 +12,7 @@
   <a href="LICENSE"><img alt="MIT" src="docs/images/mit.svg"></a>
 </p>
 
-<p align="center"><a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#practice">Memorize</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="SOURCES.md">Sources</a></p>
+<p align="center"><a href="README.ar.md">العربية</a> &nbsp; · &nbsp; <a href="#install">Install</a> &nbsp; · &nbsp; <a href="#memorize">Memorize</a> &nbsp; · &nbsp; <a href="docs/guide.md">User guide</a> &nbsp; · &nbsp; <a href="SOURCES.md">Sources</a></p>
 
 <p align="center"><img src="docs/images/mini-player.gif" width="848" alt="Opening the mini player from the bottom bar and starting recitation during a chat"></p>
 
@@ -20,11 +20,11 @@
 
 ## Why I built this
 
-Honestly, I’ve always had the same issue: having to open YouTube just to put on a Quran recitation or video, and more often than not, I’d simply forget.
+Honestly, I always meant to open YouTube and put on a Quran recitation when I sat down to work. More often than not, I’d get caught up in what I was doing and forget.
 
 A while back, I came across a similar idea, the Radio plugin for Hermes Agent, and it got me thinking. Since I already use Hermes Agent heavily for hours at a time, why not build a Quran plugin so I can start listening at the press of a button, with zero hassle?
 
-Especially with Ramadan right around the corner, I hope this benefits others as well and becomes a source of reward for everyone, Insha'Allah.
+Ramadan was just around the corner when I built this plugin. I hope this benefits others as well and becomes a source of reward for everyone, Insha'Allah.
 
 ## Install
 
@@ -76,13 +76,19 @@ Read all 114 surahs offline, adjust the text size and return to your last readin
 
 ![English interface in light mode with Al-Fatihah open in the Arabic Mushaf](docs/images/mushaf.jpg)
 
-## Practice
+## Memorize
 
-Search for **112** and select Al-Ikhlas. Start playback, open **Mushaf**, then choose **Memorize** and set ayahs 1–4 to repeat three times. Select **Start loop**. Highlighting, seeking to an ayah and practice loops depend on timing data for the recording.
+You can repeat a single ayah or a range of ayahs. Try it with **Surah Al-Ikhlas**.
+
+1. Search for **112**, select **Al-Ikhlas** and press **Play**.
+2. Open **Mushaf** and choose **Memorize**.
+3. Select ayahs **1–4**, set the loop to repeat **3 times** and press **Start loop**.
+
+Highlighting, jumping to an ayah and repeating a passage require timing data for the selected recording.
 
 ## Privacy and sources
 
-The plugin stores preferences and reading and listening positions in local Hermes storage. Your selected feeling is held in memory and cleared when you switch tabs or unload the plugin. Source links open in your browser when you select them. The plugin uses no ads, analytics, credentials, shell commands or background services.
+Hermes stores your preferences locally, along with your reading and listening positions. Your selected feeling is held in memory and cleared when you switch tabs or unload the plugin. Source links open in your browser when you select them. The plugin uses no ads, analytics, credentials, shell commands or background services.
 
 Audio requires internet access. [MP3Quran](https://www.mp3quran.net/) and its streaming servers receive requests for the catalogue, recordings and timings. These can reveal your IP address and the reciter, surah or ayah range requested. No recordings are bundled.
 
